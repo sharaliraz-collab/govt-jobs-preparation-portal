@@ -12,57 +12,62 @@ import BrowserNotificationManager from '@/components/BrowserNotificationManager'
 
 const mcqCoreSubjects = [
   {
-    name: 'Daily Random & Interesting Quiz',
-    href: '/quizzes/random-test',
-    desc: 'Daily challenge, custom random sets and curated facts',
+    name: '100-MCQ Screening Pattern',
+    href: '/quizzes/screening-test',
+    desc: 'Randomized FPSC, PPSC & SPSC one-paper blueprint',
   },
   {
-    name: 'English Grammar & Composition',
-    href: '/quizzes/english-grammar',
-    desc: 'Parts of speech, synonyms, antonyms and comprehension',
+    name: 'Daily Random Quiz',
+    href: '/quizzes/random-test',
+    desc: 'Daily practice set and customizable mixed tests',
   },
   {
     name: 'Pakistan Studies',
     href: '/quizzes/pak-studies',
-    desc: 'Indus Valley, constitution, geography and economy',
+    desc: 'History, constitution, geography, economy & Sindhi MCQs',
   },
   {
-    name: 'Islamic Studies (Islamiat)',
+    name: 'Islamic Studies',
     href: '/quizzes/islamic-studies',
-    desc: 'Holy Quran, Hadith, Seerah, Khulafa and Fiqh',
+    desc: 'Quran, Hadith, Seerah, Khulafa and Islamic history',
+  },
+  {
+    name: 'English Grammar & Composition',
+    href: '/quizzes/english-grammar',
+    desc: 'Parts of speech, vocabulary and comprehension',
   },
   {
     name: 'World General Knowledge',
     href: '/quizzes/world-info',
     desc: 'Capitals, currencies and current world leaders',
   },
-  {
-    name: 'General Science & Ability',
-    href: '/quizzes/subject/general-science',
-    desc: '2,130+ everyday science, astronomy, physics and biology MCQs',
-  },
 ];
 
 const mcqScienceSubjects = [
   {
-    name: 'Biology',
-    href: '/quizzes/biology',
-    desc: 'Cell biology, enzymes, genetics, physiology and ecology',
+    name: 'General Science & Ability',
+    href: '/quizzes/subject/general-science',
+    desc: '2,130+ everyday science, space and biology MCQs',
   },
   {
-    name: 'Physics',
-    href: '/quizzes/physics',
-    desc: 'Kinematics, dynamics, optics, electricity and modern physics',
+    name: 'Biology',
+    href: '/quizzes/biology',
+    desc: 'Board & MDCAT chapters from cell biology to ecology',
   },
   {
     name: 'Chemistry',
     href: '/quizzes/subject/chemistry',
-    desc: 'Organic, inorganic, periodic table and chemical reactions',
+    desc: 'Organic, inorganic, periodic table and reactions',
+  },
+  {
+    name: 'Physics',
+    href: '/quizzes/physics',
+    desc: 'Mechanics, optics, electricity and modern physics',
   },
   {
     name: 'Computer Science & IT',
     href: '/quizzes/subject/computer-science',
-    desc: 'MS Office, networking, cybersecurity, OS and databases',
+    desc: 'MS Office, networking, OS and databases',
   },
   {
     name: 'General Mathematics',
@@ -71,97 +76,67 @@ const mcqScienceSubjects = [
   },
 ];
 
-const aptitudeMenuGroups = [
-  {
-    title: 'Arithmetic & Finance',
-    topics: [
-      { label: 'Average', href: '/quizzes/aptitude/average' },
-      { label: 'Percentage', href: '/quizzes/aptitude/percentage' },
-      { label: 'Profit & Loss', href: '/quizzes/aptitude/profit-and-loss' },
-      { label: 'Ratio & Proportion', href: '/quizzes/aptitude/ratio' },
-      { label: 'Simple Interest', href: '/quizzes/aptitude/interest' },
-      { label: 'Compound Interest', href: '/quizzes/aptitude/compound-interest' },
-      { label: 'Partnership', href: '/quizzes/aptitude/partnership' },
-      { label: 'Simplification', href: '/quizzes/aptitude/simplification' },
-      { label: 'Decimal Fraction', href: '/quizzes/aptitude/decimal-fraction' },
-      { label: 'Alligation & Mixture', href: '/quizzes/aptitude/alligation' },
-    ],
-  },
-  {
-    title: 'Numbers & Algebra',
-    topics: [
-      { label: 'Number System', href: '/quizzes/aptitude/number-system' },
-      { label: 'Problems on Numbers', href: '/quizzes/aptitude/problems-on-numbers' },
-      { label: 'H.C.F and L.C.M', href: '/quizzes/aptitude/problems-on-hcf-and-lcm' },
-      { label: 'Algebra', href: '/quizzes/aptitude/algebra' },
-      { label: 'Surds and Indices', href: '/quizzes/aptitude/surds-and-indices' },
-      { label: 'Square & Cube Root', href: '/quizzes/aptitude/square-root-and-cube-root' },
-      { label: 'Progressions (AP/GP)', href: '/quizzes/aptitude/progressions' },
-      { label: 'Logarithm', href: '/quizzes/aptitude/logarithm' },
-    ],
-  },
-  {
-    title: 'Time, Speed & Work',
-    topics: [
-      { label: 'Time and Work', href: '/quizzes/aptitude/time-and-work' },
-      { label: 'Speed, Time & Distance', href: '/quizzes/aptitude/speed-time-and-distance' },
-      { label: 'Problems on Trains', href: '/quizzes/aptitude/problems-on-trains' },
-      { label: 'Calendar', href: '/quizzes/aptitude/calendar' },
-      { label: 'Pipes and Cistern', href: '/quizzes/aptitude/pipes-and-cistern' },
-      { label: 'Problems on Ages', href: '/quizzes/aptitude/problems-on-ages' },
-      { label: 'Boats and Streams', href: '/quizzes/aptitude/boats-and-streams' },
-      { label: 'Clock Problems', href: '/quizzes/aptitude/clock' },
-    ],
-  },
-  {
-    title: 'Geometry & Counting',
-    topics: [
-      { label: 'Area', href: '/quizzes/aptitude/area' },
-      { label: 'Volume & Surface Area', href: '/quizzes/aptitude/volume-and-surface-area' },
-      { label: 'Triangles', href: '/quizzes/aptitude/triangles' },
-      { label: 'Trigonometry', href: '/quizzes/aptitude/trigonometry' },
-      { label: 'Height and Distance', href: '/quizzes/aptitude/height-and-distance' },
-      { label: 'Geometry', href: '/quizzes/aptitude/geometry' },
-      { label: 'Coordinate Geometry', href: '/quizzes/aptitude/coordinate-geometry' },
-      { label: 'Permutation & Combination', href: '/quizzes/aptitude/permutation-and-combination' },
-      { label: 'Probability', href: '/quizzes/aptitude/probability' },
-    ],
-  },
-];
-
 const mockTestsSubPages = [
   {
-    label: '100-MCQ Screening Pattern (20 Free)',
+    label: '100-MCQ Screening Pattern',
     href: '/quizzes/screening-test',
-    desc: 'Random FPSC/PPSC/SPSC blueprint · save progress in free account',
+    desc: 'FPSC, PPSC & SPSC weighted screening blueprint',
   },
   {
     label: 'MDCAT Full Mock Exam',
     href: '/mock-papers/mdcat',
-    desc: 'Biology, Chemistry, Physics & English timed test',
+    desc: '200 MCQs · Biology, Chemistry, Physics & English',
   },
   {
     label: 'SALU Khairpur Entry Test',
     href: '/mock-papers/salu-entry-test',
-    desc: 'English, GK, Islamic Studies, Biology & Physics',
+    desc: '50 MCQs · 60-minute university admission paper',
   },
   {
-    label: 'Sindh Police Constable',
+    label: 'Sindh Police Constable (BPS-07)',
     href: '/mock-papers/police-constable',
-    desc: 'STS SIBA pattern: Reasoning, Maths, GK & Sindhi',
+    desc: '100 MCQs · STS SIBA syllabus and reasoning',
   },
   {
     label: 'Ministry of Defence (MOD)',
     href: '/mock-papers/ministry-of-defence',
-    desc: 'Federal screening: GK, Pak Studies, English & Math',
+    desc: '100 MCQs · Federal screening written paper',
+  },
+];
+
+const officialFormsSubPages = [
+  {
+    label: 'Pension Papers Studio (16 A4 Pages)',
+    href: '/forms/pension-papers',
+    desc: 'Form 3 (Pen.), commutation, DDO certificates & A.T.C.5 LPC PDF',
+  },
+  {
+    label: 'FO-2 Payroll Amendment (FORM: PAY02)',
+    href: '/forms/fo2',
+    desc: 'Official A4 Landscape single employee PIFRA/SAP payroll PDF',
+  },
+  {
+    label: 'Sindh Solar Energy Program',
+    href: '/forms/sindh-solar',
+    desc: 'Online eligibility and application portal',
+  },
+  {
+    label: 'Application & Challan Forms',
+    href: '/forms',
+    desc: 'Fee challans, verification and departmental downloads',
+  },
+  {
+    label: "Employees' Service Corner",
+    href: '/employees-corner',
+    desc: 'FO1, FO2, FO3 circulars, notifications & subsidies',
   },
 ];
 
 const jobsResourcesSubPages = [
   {
-    label: 'Government Job Alerts',
+    label: 'Government Jobs',
     href: '/jobs',
-    desc: 'Latest verified Federal & Provincial vacancies',
+    desc: 'Verified federal and provincial vacancies',
   },
   {
     label: 'Past Papers & Syllabus PDFs',
@@ -169,60 +144,18 @@ const jobsResourcesSubPages = [
     desc: 'Downloadable FPSC, PPSC, SPSC & NTS study materials',
   },
   {
-    label: 'Pension Papers (Fill & Print A4)',
-    href: '/forms/pension-papers',
-    desc: 'All 16 official Form 3 (Pen.), certificates, commutation & LPC',
-  },
-  {
-    label: 'FO-2 Payroll Amendment (PAY02)',
-    href: '/forms/fo2',
-    desc: 'Pixel-perfect A4 Landscape single employee payroll entry',
-  },
-  {
-    label: 'Application & Challan Forms',
-    href: '/forms',
-    desc: 'Official fee challans, verification & recruitment forms',
-  },
-  {
-    label: 'Sindh Free Solar Panel Scheme',
-    href: '/forms/sindh-solar',
-    desc: 'Online eligibility & registration form portal',
-  },
-  {
     label: 'Official News & Results',
     href: '/news',
-    desc: 'Exam schedules, merit lists & policy notifications',
+    desc: 'Exam schedules, merit lists and policy updates',
+  },
+  {
+    label: "Employees' Corner",
+    href: '/employees-corner',
+    desc: 'Circulars, pay scales, FO1–FO3 and welfare schemes',
   },
 ];
 
-const empSubPages = [
-  { label: 'Pension Papers — Fill & Print', path: '/forms/pension-papers', desc: '16 pixel-perfect A4 sheets & auto commutation' },
-  { label: 'FO-2 (PAY02) Payroll Form', path: '/forms/fo2', desc: 'Fill & print official A4 Landscape amendment form' },
-  { label: 'Official Notifications', path: '/employees-corner?tab=notifications', desc: 'Circulars & service updates' },
-  { label: 'FO1 Service Portal', path: '/employees-corner?tab=fo1', desc: 'Field office records I' },
-  { label: 'FO2 Service Portal', path: '/employees-corner?tab=fo2', desc: 'Field office records II' },
-  { label: 'FO3 Service Portal', path: '/employees-corner?tab=fo3', desc: 'Field office records III' },
-  { label: 'Departmental Forms', path: '/employees-corner?tab=forms', desc: 'Leave, GP fund & pension' },
-  { label: 'Govt Subsidies & Schemes', path: '/employees-corner?tab=subsidies', desc: 'Employee welfare programs' },
-];
-
-const subjectNavItems: { label: string; href: string; hasDropdown?: 'aptitude' }[] = [
-  { label: '100-MCQ Screening Test', href: '/quizzes/screening-test' },
-  { label: 'Daily Random Quiz', href: '/quizzes/random-test' },
-  { label: 'Physics', href: '/quizzes/physics' },
-  { label: 'Chemistry', href: '/quizzes/subject/chemistry' },
-  { label: 'English Grammar & Composition', href: '/quizzes/english-grammar' },
-  { label: 'General Science & Ability', href: '/quizzes/subject/general-science' },
-  { label: 'Aptitude Test', href: '/quizzes/aptitude', hasDropdown: 'aptitude' },
-  { label: 'Biology', href: '/quizzes/biology' },
-  { label: 'Pakistan Studies', href: '/quizzes/pak-studies' },
-  { label: 'Islamic Studies', href: '/quizzes/islamic-studies' },
-  { label: 'World GK', href: '/quizzes/world-info' },
-  { label: 'Computer Science', href: '/quizzes/subject/computer-science' },
-  { label: 'Mathematics', href: '/quizzes/subject/mathematics' },
-];
-
-type DropdownId = 'mcqs' | 'aptitude' | 'mocks' | 'jobs' | 'employees' | null;
+type DropdownId = 'mcqs' | 'mocks' | 'forms' | 'jobs' | null;
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();
@@ -232,17 +165,10 @@ const Navbar = () => {
 
   const [activeDropdown, setActiveDropdown] = useState<DropdownId>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileSection, setMobileSection] = useState<string | null>('mcqs');
-  const [scrolled, setScrolled] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isUr = i18n.language === 'ur';
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     setActiveDropdown(null);
@@ -277,96 +203,110 @@ const Navbar = () => {
     setMobileSection((prev) => (prev === section ? null : section));
   };
 
+  const navItems: { key: DropdownId; href: string; label: string; active: boolean }[] = [
+    { key: null, href: '/', label: t('nav.home'), active: isActive('/') },
+    {
+      key: 'mcqs',
+      href: '/quizzes',
+      label: 'Subjects',
+      active: activeDropdown === 'mcqs' || pathname === '/quizzes' || Boolean(pathname?.startsWith('/quizzes/')),
+    },
+    {
+      key: 'mocks',
+      href: '/mock-tests',
+      label: 'Mock Exams',
+      active: activeDropdown === 'mocks' || isActive('/mock-tests') || isActive('/mock-papers'),
+    },
+    {
+      key: 'forms',
+      href: '/forms',
+      label: 'Official Forms',
+      active: activeDropdown === 'forms' || isActive('/forms') || isActive('/employees-corner'),
+    },
+    {
+      key: 'jobs',
+      href: '/jobs',
+      label: 'Jobs & Papers',
+      active: activeDropdown === 'jobs' || isActive('/jobs') || isActive('/materials') || isActive('/news'),
+    },
+  ];
+
   return (
-    <header
-      className={`sticky top-0 z-50 bg-white transition-shadow duration-200 border-b border-slate-200 ${
-        scrolled ? 'shadow-sm' : ''
-      }`}
-    >
-      {/* ───── 1. Top Utility Bar (with Blinking Pension Papers & Browser Alerts) ───── */}
-      <div className="bg-slate-900 text-slate-200 px-3 sm:px-4 py-1.5 text-[12px]">
-        <div className="max-w-6xl mx-auto flex justify-between items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Link
-              href="/forms/pension-papers"
-              className="pension-blink-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide shrink-0 transition-transform hover:scale-[1.02]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping" aria-hidden="true" />
-              <span>NEW · Pension Papers (Fill &amp; Print 16 A4) →</span>
-            </Link>
-            <span className="hidden md:inline truncate tracking-wide text-slate-400 text-[11.5px]">
-              Pakistan Government Jobs &amp; Exam Preparation
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <BrowserNotificationManager />
-            <button
-              onClick={toggleLanguage}
-              aria-label="Toggle language"
-              className="shrink-0 px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 hover:text-white text-[11px] font-medium transition-colors"
-            >
-              {isUr ? 'English' : 'اردو'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ───── 2. Main Desktop & Mobile Navbar ───── */}
-      <div className="relative bg-white" onMouseLeave={handleMouseLeave}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 py-2.5">
-          {/* Brand Logo */}
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
+      <div className="relative" onMouseLeave={handleMouseLeave}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+          {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Go to homepage">
             <img
               src="/logo.png"
-              alt="GovtJobs.pk Logo"
-              width={28}
-              height={28}
-              className="w-7 h-7 rounded-md object-cover shrink-0 shadow-xs"
+              alt="GovtJobs.pk"
+              width={26}
+              height={26}
+              className="w-[26px] h-[26px] rounded object-cover shrink-0"
             />
-            <span className={`text-[16px] font-semibold tracking-tight text-slate-900 whitespace-nowrap ${isUr ? 'font-urdu' : ''}`}>
+            <span
+              className={`text-[15.5px] font-semibold tracking-tight text-slate-950 whitespace-nowrap ${
+                isUr ? 'font-urdu' : ''
+              }`}
+            >
               {t('nav.title')}
             </span>
           </Link>
 
-          {/* Desktop Navigation — Soft Blue Rounded Pills */}
-          <nav className="hidden lg:flex items-center gap-2 text-[13px] whitespace-nowrap" aria-label="Main navigation">
-            {[
-              { key: null, href: '/', label: t('nav.home'), active: isActive('/') },
-              { key: 'mcqs' as const, href: '/quizzes', label: 'Subjects', active: activeDropdown === 'mcqs' || pathname === '/quizzes' || pathname?.startsWith('/quizzes/') },
-              { key: 'mocks' as const, href: '/mock-tests', label: 'Mock Exams', active: activeDropdown === 'mocks' || isActive('/mock-tests') || isActive('/mock-papers') },
-              { key: 'jobs' as const, href: '/jobs', label: 'Jobs & Papers', active: activeDropdown === 'jobs' || isActive('/jobs') || isActive('/materials') || isActive('/forms') },
-              { key: 'employees' as const, href: '/employees-corner', label: 'Employees', active: activeDropdown === 'employees' || isActive('/employees-corner') },
-            ].map((item) => (
+          {/* Primary Navigation — Pure Text Links */}
+          <nav
+            className="hidden lg:flex items-center gap-7 text-[13.5px] whitespace-nowrap"
+            aria-label="Main navigation"
+          >
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onMouseEnter={() => handleMouseEnter(item.key)}
-                className={`px-3.5 py-1.5 rounded-lg border transition-colors ${
+                className={`relative py-5 transition-colors ${
                   item.active
-                    ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-2xs'
-                    : 'bg-sky-50/90 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300 font-medium'
+                    ? 'text-slate-950 font-semibold'
+                    : 'text-slate-600 hover:text-slate-950 font-medium'
                 }`}
               >
                 {item.label}
+                {item.active && (
+                  <span
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-emerald-800"
+                    aria-hidden="true"
+                  />
+                )}
               </Link>
             ))}
           </nav>
 
-          {/* User / Admin Actions */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0 whitespace-nowrap text-[13px]">
+          {/* Utilities & Account */}
+          <div className="hidden lg:flex items-center gap-4 shrink-0 whitespace-nowrap text-[13px]">
+            <BrowserNotificationManager />
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label="Toggle language"
+              className="text-slate-600 hover:text-slate-950 font-medium transition-colors"
+            >
+              {isUr ? 'English' : 'اردو'}
+            </button>
+
+            <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
+
             {user ? (
               <>
                 <Link
                   href={isAdmin ? '/admin/dashboard' : '/my-account'}
-                  className="px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200/80 text-sky-950 hover:bg-sky-100 font-medium transition-colors"
+                  className="text-slate-900 hover:text-emerald-800 font-medium transition-colors"
                 >
                   {isAdmin ? `Admin · ${user.name}` : user.name}
                 </Link>
                 <button
+                  type="button"
                   onClick={handleLogout}
                   aria-label="Logout"
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-400 transition-colors"
+                  className="text-slate-500 hover:text-slate-950 transition-colors"
                 >
                   {t('nav.logout')}
                 </button>
@@ -375,13 +315,13 @@ const Navbar = () => {
               <>
                 <Link
                   href="/login"
-                  className="px-3 py-1.5 rounded-lg bg-sky-50/80 border border-sky-200/80 text-sky-900 hover:bg-sky-100 font-medium transition-colors"
+                  className="text-slate-600 hover:text-slate-950 font-medium transition-colors"
                 >
                   {t('nav.login')}
                 </Link>
                 <Link
                   href="/register"
-                  className="h-8 inline-flex items-center px-3.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[13px] font-semibold transition-colors"
+                  className="h-8 inline-flex items-center px-3.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-medium transition-colors"
                 >
                   {t('nav.register')}
                 </Link>
@@ -389,62 +329,38 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden h-8 px-3 rounded-lg border border-sky-200 bg-sky-50 text-[13px] font-semibold text-sky-950 hover:bg-sky-100 transition-colors"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? 'Close' : 'Menu'}
-          </button>
-        </div>
-
-        {/* ───── Subject Sub-Navigation Bar (Soft Blue Rounded Pills + Blinking Pension Papers) ───── */}
-        <div className="border-t border-sky-100 bg-sky-50/40">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2">
-            <nav
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap text-[12px]"
-              aria-label="Subject navigation"
+          {/* Mobile Controls */}
+          <div className="flex lg:hidden items-center gap-3">
+            <BrowserNotificationManager />
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label="Toggle language"
+              className="text-[12.5px] font-medium text-slate-600 hover:text-slate-950"
             >
-              <Link
-                href="/forms/pension-papers"
-                onClick={() => setActiveDropdown(null)}
-                className="pension-blink-pill px-2.5 py-1 rounded-lg font-semibold shrink-0 transition-colors"
-              >
-                Pension Papers (16 A4)
-              </Link>
-              {subjectNavItems.map((subj) => {
-                const active = isActive(subj.href) || (subj.hasDropdown && activeDropdown === subj.hasDropdown);
-                return (
-                  <Link
-                    key={subj.href}
-                    href={subj.href}
-                    onMouseEnter={() => handleMouseEnter(subj.hasDropdown ?? null)}
-                    onClick={() => setActiveDropdown(null)}
-                    className={`px-2.5 py-1 rounded-lg border shrink-0 transition-colors ${
-                      active
-                        ? 'bg-sky-700 text-white border-sky-700 font-semibold'
-                        : 'bg-white/90 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300 font-medium'
-                    }`}
-                  >
-                    {subj.label}
-                  </Link>
-                );
-              })}
-            </nav>
+              {isUr ? 'EN' : 'اردو'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="h-8 px-3 rounded-md border border-slate-300 text-[13px] font-medium text-slate-900 hover:border-slate-900 transition-colors"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? 'Close' : 'Menu'}
+            </button>
           </div>
         </div>
 
-        {/* ─── PANEL 1: SUBJECTS ─── */}
+        {/* ─── DROPDOWN: SUBJECTS ─── */}
         {activeDropdown === 'mcqs' && (
           <div
             onMouseEnter={() => handleMouseEnter('mcqs')}
-            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-lg z-[100]"
+            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-sm z-[100]"
           >
-            <div className="max-w-6xl mx-auto px-6 py-6 grid grid-cols-12 gap-8">
+            <div className="max-w-6xl mx-auto px-8 py-7 grid grid-cols-12 gap-10">
               <div className="col-span-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 pb-2 border-b border-slate-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 pb-2.5 border-b border-slate-200">
                   General &amp; Humanities
                 </p>
                 <ul className="mt-2 divide-y divide-slate-100">
@@ -455,10 +371,10 @@ const Navbar = () => {
                         onClick={() => setActiveDropdown(null)}
                         className="block py-2.5 group"
                       >
-                        <div className="text-[13px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
+                        <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
                           {subj.name}
                         </div>
-                        <div className="text-[12px] text-slate-500 truncate">{subj.desc}</div>
+                        <div className="text-[12px] text-slate-500 mt-0.5">{subj.desc}</div>
                       </Link>
                     </li>
                   ))}
@@ -466,7 +382,7 @@ const Navbar = () => {
               </div>
 
               <div className="col-span-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 pb-2 border-b border-slate-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 pb-2.5 border-b border-slate-200">
                   Science &amp; STEM
                 </p>
                 <ul className="mt-2 divide-y divide-slate-100">
@@ -477,33 +393,33 @@ const Navbar = () => {
                         onClick={() => setActiveDropdown(null)}
                         className="block py-2.5 group"
                       >
-                        <div className="text-[13px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
+                        <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
                           {subj.name}
                         </div>
-                        <div className="text-[12px] text-slate-500 truncate">{subj.desc}</div>
+                        <div className="text-[12px] text-slate-500 mt-0.5">{subj.desc}</div>
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="col-span-4 bg-slate-50 border border-slate-200 rounded-md p-5 flex flex-col justify-between">
+              <div className="col-span-4 border-l border-slate-200 pl-8 flex flex-col justify-between">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">
-                    Quantitative reasoning
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-800">
+                    Quantitative Reasoning
                   </p>
                   <Link
                     href="/quizzes/aptitude"
                     onClick={() => setActiveDropdown(null)}
-                    className="mt-1.5 block text-[15px] font-semibold text-slate-900 hover:text-emerald-800"
+                    className="mt-2 block text-[15px] font-semibold text-slate-950 hover:text-emerald-800"
                   >
                     Aptitude Test (43 chapters)
                   </Link>
-                  <p className="mt-1 text-[12px] text-slate-600 leading-relaxed">
+                  <p className="mt-1.5 text-[12.5px] text-slate-600 leading-relaxed">
                     3,702 solved numerical and reasoning problems with step-by-step explanations.
                   </p>
 
-                  <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]">
+                  <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
                     {[
                       { label: 'Average', slug: 'average' },
                       { label: 'Percentage', slug: 'percentage' },
@@ -518,7 +434,7 @@ const Navbar = () => {
                         key={tp.slug}
                         href={`/quizzes/aptitude/${tp.slug}`}
                         onClick={() => setActiveDropdown(null)}
-                        className="text-slate-700 hover:text-emerald-800 hover:underline underline-offset-4 truncate"
+                        className="text-slate-700 hover:text-emerald-800 transition-colors"
                       >
                         {tp.label}
                       </Link>
@@ -526,18 +442,18 @@ const Navbar = () => {
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-200 flex items-center justify-between text-[12px] font-medium">
+                <div className="pt-5 mt-5 border-t border-slate-200 flex items-center justify-between text-[12.5px] font-medium">
                   <Link
                     href="/quizzes/aptitude"
                     onClick={() => setActiveDropdown(null)}
                     className="text-slate-900 hover:text-emerald-800 underline underline-offset-4"
                   >
-                    All aptitude topics →
+                    All 43 topics →
                   </Link>
                   <Link
                     href="/quizzes"
                     onClick={() => setActiveDropdown(null)}
-                    className="text-slate-600 hover:text-slate-900"
+                    className="text-slate-500 hover:text-slate-950"
                   >
                     All subjects
                   </Link>
@@ -547,88 +463,37 @@ const Navbar = () => {
           </div>
         )}
 
-        {/* ─── PANEL 2: APTITUDE TOPICS ─── */}
-        {activeDropdown === 'aptitude' && (
-          <div
-            onMouseEnter={() => handleMouseEnter('aptitude')}
-            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-lg z-[100]"
-          >
-            <div className="max-w-6xl mx-auto px-6 py-6 space-y-5">
-              <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
-                <div>
-                  <h3 className="text-[14px] font-semibold text-slate-900">
-                    Quantitative Aptitude &amp; Numerical Reasoning
-                  </h3>
-                  <p className="text-[12px] text-slate-500">
-                    43 chapters with worked step-by-step solutions
-                  </p>
-                </div>
-                <Link
-                  href="/quizzes/aptitude"
-                  onClick={() => setActiveDropdown(null)}
-                  className="text-[13px] font-medium text-slate-900 underline underline-offset-4 hover:text-emerald-800"
-                >
-                  Open full aptitude hub →
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-4 gap-8">
-                {aptitudeMenuGroups.map((group) => (
-                  <div key={group.title}>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 pb-2 border-b border-slate-200">
-                      {group.title}
-                    </p>
-                    <ul className="mt-2 space-y-1.5 text-[13px]">
-                      {group.topics.map((topic) => (
-                        <li key={topic.href}>
-                          <Link
-                            href={topic.href}
-                            onClick={() => setActiveDropdown(null)}
-                            className="block text-slate-700 hover:text-emerald-800 transition-colors truncate"
-                          >
-                            {topic.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ─── PANEL 3: MOCK EXAMS ─── */}
+        {/* ─── DROPDOWN: MOCK EXAMS ─── */}
         {activeDropdown === 'mocks' && (
           <div
             onMouseEnter={() => handleMouseEnter('mocks')}
-            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-lg z-[100]"
+            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-sm z-[100]"
           >
-            <div className="max-w-6xl mx-auto px-6 py-6">
+            <div className="max-w-6xl mx-auto px-8 py-7">
               <div className="flex items-baseline justify-between border-b border-slate-200 pb-3 mb-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  Full-length timed mock papers
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  Full-Length Timed Mock Papers
                 </span>
                 <Link
                   href="/mock-tests"
                   onClick={() => setActiveDropdown(null)}
                   className="text-[13px] font-medium text-slate-900 underline underline-offset-4 hover:text-emerald-800"
                 >
-                  All mock papers →
+                  All mock exams →
                 </Link>
               </div>
-              <div className="grid grid-cols-4 gap-6">
+              <div className="grid grid-cols-3 gap-x-8 gap-y-4">
                 {mockTestsSubPages.map((mock) => (
                   <Link
                     key={mock.href}
                     href={mock.href}
                     onClick={() => setActiveDropdown(null)}
-                    className="group block p-3 rounded-md border border-slate-200 hover:border-slate-400 transition-colors"
+                    className="group block py-2"
                   >
-                    <div className="text-[13px] font-semibold text-slate-900 group-hover:text-emerald-800">
+                    <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
                       {mock.label}
                     </div>
-                    <p className="text-[12px] text-slate-500 mt-1 leading-relaxed">{mock.desc}</p>
+                    <p className="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{mock.desc}</p>
                   </Link>
                 ))}
               </div>
@@ -636,66 +501,66 @@ const Navbar = () => {
           </div>
         )}
 
-        {/* ─── PANEL 4: JOBS, PAST PAPERS & FORMS ─── */}
+        {/* ─── DROPDOWN: OFFICIAL FORMS ─── */}
+        {activeDropdown === 'forms' && (
+          <div
+            onMouseEnter={() => handleMouseEnter('forms')}
+            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-sm z-[100]"
+          >
+            <div className="max-w-6xl mx-auto px-8 py-7">
+              <div className="flex items-baseline justify-between border-b border-slate-200 pb-3 mb-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  Official Government Digital Forms &amp; Employee Services
+                </span>
+                <Link
+                  href="/forms"
+                  onClick={() => setActiveDropdown(null)}
+                  className="text-[13px] font-medium text-slate-900 underline underline-offset-4 hover:text-emerald-800"
+                >
+                  All forms →
+                </Link>
+              </div>
+              <div className="grid grid-cols-3 gap-x-8 gap-y-4">
+                {officialFormsSubPages.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setActiveDropdown(null)}
+                    className="group block py-2"
+                  >
+                    <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
+                      {item.label}
+                    </div>
+                    <p className="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ─── DROPDOWN: JOBS & PAPERS ─── */}
         {activeDropdown === 'jobs' && (
           <div
             onMouseEnter={() => handleMouseEnter('jobs')}
-            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-lg z-[100]"
+            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-sm z-[100]"
           >
-            <div className="max-w-6xl mx-auto px-6 py-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 border-b border-slate-200 pb-3 mb-4">
-                Recruitment, past papers &amp; official forms
+            <div className="max-w-6xl mx-auto px-8 py-7">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 border-b border-slate-200 pb-3 mb-4">
+                Recruitment, Past Papers &amp; Notices
               </p>
-              <div className="grid grid-cols-5 gap-5">
+              <div className="grid grid-cols-4 gap-8">
                 {jobsResourcesSubPages.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setActiveDropdown(null)}
-                    className="group block p-3 rounded-md border border-slate-200 hover:border-slate-400 transition-colors"
+                    className="group block py-1.5"
                   >
-                    <div className="text-[13px] font-semibold text-slate-900 group-hover:text-emerald-800">
+                    <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
                       {item.label}
                     </div>
-                    <p className="text-[12px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ─── PANEL 5: EMPLOYEES CORNER ─── */}
-        {activeDropdown === 'employees' && (
-          <div
-            onMouseEnter={() => handleMouseEnter('employees')}
-            className="hidden lg:block absolute top-full left-0 right-0 bg-white border-t border-b border-slate-200 shadow-lg z-[100]"
-          >
-            <div className="max-w-6xl mx-auto px-6 py-6">
-              <div className="flex items-baseline justify-between border-b border-slate-200 pb-3 mb-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  Employees&apos; service desk
-                </span>
-                <Link
-                  href="/employees-corner"
-                  onClick={() => setActiveDropdown(null)}
-                  className="text-[13px] font-medium text-slate-900 underline underline-offset-4 hover:text-emerald-800"
-                >
-                  Open portal →
-                </Link>
-              </div>
-              <div className="grid grid-cols-3 gap-5">
-                {empSubPages.map((sub) => (
-                  <Link
-                    key={sub.path}
-                    href={sub.path}
-                    onClick={() => setActiveDropdown(null)}
-                    className="group block py-2"
-                  >
-                    <div className="text-[13px] font-medium text-slate-900 group-hover:text-emerald-800">
-                      {sub.label}
-                    </div>
-                    <div className="text-[12px] text-slate-500">{sub.desc}</div>
+                    <p className="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
                   </Link>
                 ))}
               </div>
@@ -704,9 +569,9 @@ const Navbar = () => {
         )}
       </div>
 
-      {/* ───── 3. Mobile Drawer ───── */}
+      {/* ─── Mobile Navigation Drawer ─── */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white px-4 pt-2 pb-8 border-t border-slate-200 shadow-lg max-h-[84vh] overflow-y-auto">
+        <div className="lg:hidden bg-white px-5 pt-2 pb-8 border-t border-slate-200 max-h-[82vh] overflow-y-auto">
           <nav className="divide-y divide-slate-200 text-sm" aria-label="Mobile navigation">
             <Link
               href="/"
@@ -716,7 +581,39 @@ const Navbar = () => {
               {t('nav.home')}
             </Link>
 
-            {/* Mobile Section 1: Subjects */}
+            <div className="py-2">
+              <div className="flex items-center justify-between">
+                <Link
+                  href="/forms"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-1.5 font-medium text-slate-900"
+                >
+                  Official Forms &amp; Employees
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleMobileAccordion('forms')}
+                  className="px-2 py-1 text-xs text-slate-500"
+                >
+                  {mobileSection === 'forms' ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {mobileSection === 'forms' && (
+                <div className="grid grid-cols-1 gap-y-1.5 pt-2 pb-1 pl-3 border-l border-slate-200">
+                  {officialFormsSubPages.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="py-2">
               <div className="flex items-center justify-between">
                 <Link
@@ -730,7 +627,6 @@ const Navbar = () => {
                   type="button"
                   onClick={() => toggleMobileAccordion('mcqs')}
                   className="px-2 py-1 text-xs text-slate-500"
-                  aria-label="Toggle Subjects"
                 >
                   {mobileSection === 'mcqs' ? 'Hide' : 'Show'}
                 </button>
@@ -742,51 +638,22 @@ const Navbar = () => {
                       key={subj.href}
                       href={subj.href}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-900 truncate"
+                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950"
                     >
                       {subj.name}
                     </Link>
                   ))}
+                  <Link
+                    href="/quizzes/aptitude"
+                    onClick={() => setMobileOpen(false)}
+                    className="py-1 text-[13px] font-medium text-emerald-800"
+                  >
+                    Aptitude Test (43 Topics) →
+                  </Link>
                 </div>
               )}
             </div>
 
-            {/* Mobile Section 2: Aptitude */}
-            <div className="py-2">
-              <div className="flex items-center justify-between">
-                <Link
-                  href="/quizzes/aptitude"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-1.5 font-medium text-slate-900"
-                >
-                  Aptitude Test (43 Topics)
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => toggleMobileAccordion('aptitude')}
-                  className="px-2 py-1 text-xs text-slate-500"
-                  aria-label="Toggle Aptitude"
-                >
-                  {mobileSection === 'aptitude' ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              {mobileSection === 'aptitude' && (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-2 pb-1 pl-3 border-l border-slate-200">
-                  {aptitudeMenuGroups.flatMap((g) => g.topics.slice(0, 3)).map((topic) => (
-                    <Link
-                      key={topic.href}
-                      href={topic.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-900 truncate"
-                    >
-                      {topic.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Section 3: Mock Exams */}
             <div className="py-2">
               <div className="flex items-center justify-between">
                 <Link
@@ -800,7 +667,6 @@ const Navbar = () => {
                   type="button"
                   onClick={() => toggleMobileAccordion('mocks')}
                   className="px-2 py-1 text-xs text-slate-500"
-                  aria-label="Toggle Mock Exams"
                 >
                   {mobileSection === 'mocks' ? 'Hide' : 'Show'}
                 </button>
@@ -812,7 +678,7 @@ const Navbar = () => {
                       key={m.href}
                       href={m.href}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-900 truncate"
+                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950"
                     >
                       {m.label}
                     </Link>
@@ -821,7 +687,6 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Mobile Section 4: Jobs & Resources */}
             <div className="py-2">
               <div className="flex items-center justify-between">
                 <Link
@@ -829,13 +694,12 @@ const Navbar = () => {
                   onClick={() => setMobileOpen(false)}
                   className="py-1.5 font-medium text-slate-900"
                 >
-                  Jobs, Past Papers &amp; Forms
+                  Jobs, Past Papers &amp; News
                 </Link>
                 <button
                   type="button"
                   onClick={() => toggleMobileAccordion('jobs')}
                   className="px-2 py-1 text-xs text-slate-500"
-                  aria-label="Toggle Jobs"
                 >
                   {mobileSection === 'jobs' ? 'Hide' : 'Show'}
                 </button>
@@ -847,7 +711,7 @@ const Navbar = () => {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-900 truncate"
+                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950"
                     >
                       {item.label}
                     </Link>
@@ -855,44 +719,9 @@ const Navbar = () => {
                 </div>
               )}
             </div>
-
-            {/* Mobile Section 5: Employees */}
-            <div className="py-2">
-              <div className="flex items-center justify-between">
-                <Link
-                  href="/employees-corner"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-1.5 font-medium text-slate-900"
-                >
-                  Employees&apos; Corner
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => toggleMobileAccordion('employees')}
-                  className="px-2 py-1 text-xs text-slate-500"
-                  aria-label="Toggle Employees"
-                >
-                  {mobileSection === 'employees' ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              {mobileSection === 'employees' && (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-2 pb-1 pl-3 border-l border-slate-200">
-                  {empSubPages.map((sub) => (
-                    <Link
-                      key={sub.path}
-                      href={sub.path}
-                      onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-900 truncate"
-                    >
-                      {sub.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
           </nav>
 
-          {/* Mobile Auth Footer */}
+          {/* Mobile Account Row */}
           <div className="pt-4 mt-2 border-t border-slate-200">
             {user ? (
               <div className="flex items-center justify-between text-[13px]">
@@ -904,8 +733,9 @@ const Navbar = () => {
                   {user.name} ({isAdmin ? 'Admin' : 'Account'})
                 </Link>
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="text-slate-600 hover:text-slate-900"
+                  className="text-slate-500 hover:text-slate-950"
                 >
                   {t('nav.logout')}
                 </button>

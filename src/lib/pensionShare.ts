@@ -27,6 +27,8 @@ export const OFFICE_PREFILL_KEYS: readonly string[] = [
   'orderDate',
   'sanctionAuth',
   'authNo',
+  'useFormula',
+  'govtRule',
   'pct',
   'roundRule',
   'font',
@@ -64,10 +66,14 @@ export function encodePrefillHash(
   const keys = mode === 'office' ? OFFICE_PREFILL_KEYS : Object.keys(data);
 
   for (const k of keys) {
+    if (k === 'photoDataUrl') continue; // Keep WhatsApp URLs compact
     const val = (data[k] || '').trim();
     if (!val) continue;
     // Skip default unchanged boilerplate to keep WhatsApp links compact
-    if (DEFAULT_PENSION_DATA[k] === val && !['dept', 'office', 'pplace', 'cls', 'pct'].includes(k)) {
+    if (
+      DEFAULT_PENSION_DATA[k] === val &&
+      !['dept', 'office', 'pplace', 'cls', 'pct', 'useFormula', 'govtRule'].includes(k)
+    ) {
       continue;
     }
     subset[k] = val;

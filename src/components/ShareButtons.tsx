@@ -1,19 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Share2,
-  Facebook,
-  Twitter,
-  Linkedin,
-  MessageCircle,
-  Send,
-  Link2,
-  Check,
-  Sparkles,
-  Globe,
-  X
-} from 'lucide-react';
 import { SITE_URL } from '@/lib/seo';
 
 export interface ShareButtonsProps {
@@ -53,39 +40,21 @@ export default function ShareButtons({
   const encodedUrl = encodeURIComponent(fullUrl);
   const encodedTitle = encodeURIComponent(title);
   const encodedText = encodeURIComponent(
-    `${title}${description ? `\n\n${description}` : ''}\n\n🔗 `
+    `${title}${description ? `\n\n${description}` : ''}\n\n`
   );
 
   const shareLinks = [
     {
       label: 'WhatsApp',
       href: `https://wa.me/?text=${encodedText}${encodedUrl}`,
-      icon: MessageCircle,
-      color: 'hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-emerald-600',
     },
     {
       label: 'Facebook',
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-      icon: Facebook,
-      color: 'hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-blue-600',
     },
     {
-      label: 'Twitter / X',
+      label: 'X',
       href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
-      icon: Twitter,
-      color: 'hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-sky-600',
-    },
-    {
-      label: 'Telegram',
-      href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`,
-      icon: Send,
-      color: 'hover:bg-cyan-50 hover:text-cyan-700 hover:border-cyan-300 text-cyan-600',
-    },
-    {
-      label: 'LinkedIn',
-      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      icon: Linkedin,
-      color: 'hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 text-indigo-600',
     },
   ];
 
@@ -95,9 +64,9 @@ export default function ShareButtons({
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* fallback */
+      /* ignore */
     }
   };
 
@@ -108,64 +77,41 @@ export default function ShareButtons({
       try {
         await navigator.share({ title, text: description || title, url: fullUrl });
       } catch {
-        /* user cancelled */
+        /* cancelled */
       }
     }
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      {!compact && (
-        <span className="text-xs font-bold text-slate-500 flex items-center gap-1 mr-1">
-          <Share2 className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2.25} />
-          <span>Share:</span>
-        </span>
-      )}
+    <div className={`flex flex-wrap items-center gap-3 text-[12.5px] ${className}`}>
+      {!compact && <span className="text-slate-400">Share:</span>}
 
-      {shareLinks.map(({ label, href, icon: Icon, color }) => (
+      {shareLinks.map(({ label, href }) => (
         <a
           key={label}
           href={href}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          aria-label={`Share on ${label}`}
-          title={`Share on ${label}`}
-          className={`p-2 rounded-xl border border-slate-200/90 bg-white transition-all shadow-2xs ${color}`}
+          className="text-slate-600 hover:text-slate-950 transition-colors"
         >
-          <Icon className="w-3.5 h-3.5" strokeWidth={2.25} />
+          {label}
         </a>
       ))}
 
       <button
         type="button"
         onClick={handleCopy}
-        aria-label="Copy link"
-        title="Copy link"
-        className={`px-2.5 py-2 rounded-xl border transition-all flex items-center gap-1 text-xs font-bold shadow-2xs ${
-          copied
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-            : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50 hover:border-slate-300'
-        }`}
+        className="text-slate-600 hover:text-slate-950 font-medium transition-colors"
       >
-        {copied ? (
-          <>
-            <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2.25} />
-            <span>Copied</span>
-          </>
-        ) : (
-          <>
-            <Link2 className="w-3.5 h-3.5 text-slate-500" strokeWidth={2.25} />
-            {!compact && <span>Copy Link</span>}
-          </>
-        )}
+        {copied ? 'Link copied' : 'Copy link'}
       </button>
 
       {typeof navigator !== 'undefined' && 'share' in navigator && (
         <button
           type="button"
           onClick={handleNativeShare}
-          className="px-2.5 py-2 rounded-xl border border-slate-200/90 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition shadow-2xs"
+          className="text-slate-600 hover:text-slate-950 transition-colors"
         >
           More
         </button>
@@ -174,7 +120,7 @@ export default function ShareButtons({
   );
 }
 
-/* ─── Compact Quick-Share Button & Popover for Any List Item / Card ─── */
+/* ─── Quiet Quick-Share Popover ─── */
 
 export interface QuickShareButtonProps {
   path: string;
@@ -186,8 +132,7 @@ export interface QuickShareButtonProps {
 export function QuickShareButton({
   path,
   title,
-  description = 'Practice solved MCQs and access official career updates on GovtJobs.pk.',
-  badge = 'GovtJobs.pk',
+  description = 'Official portal for Pakistan government jobs, forms and MCQ prep.',
 }: QuickShareButtonProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -215,43 +160,30 @@ export function QuickShareButton({
           setOpen((v) => !v);
         }}
         aria-label={`Share ${title}`}
-        title={`Share ${title}`}
-        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200/90 hover:border-emerald-300 transition-colors"
+        className="text-[12px] font-medium text-slate-500 hover:text-slate-950 transition-colors"
       >
-        <Share2 className="w-3 h-3 text-emerald-600" strokeWidth={2.25} />
-        <span>Share</span>
+        Share
       </button>
 
       {open && (
         <div
-          style={{ backgroundColor: '#ffffff' }}
-          className="absolute right-0 bottom-full mb-2 w-72 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-3.5 z-50 text-left space-y-2.5"
+          className="absolute right-0 bottom-full mb-2 w-64 bg-white rounded-md border border-slate-200 shadow-lg p-3 z-50 text-left space-y-2.5"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
           }}
         >
-          {/* Social Preview Card Header */}
           <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <Globe className="w-2.5 h-2.5" />
-                {badge}
-              </span>
-              <p className="text-xs font-extrabold text-slate-900 mt-1 line-clamp-1">{title}</p>
-              <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">{description}</p>
-              <p className="text-[10px] text-emerald-700 font-medium truncate mt-1">{fullUrl}</p>
-            </div>
+            <p className="text-xs font-medium text-slate-900 line-clamp-2">{title}</p>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0"
-              aria-label="Close share menu"
+              className="text-xs text-slate-400 hover:text-slate-700 shrink-0"
+              aria-label="Close"
             >
-              <X className="w-3.5 h-3.5" />
+              ×
             </button>
           </div>
-
           <ShareButtons url={fullUrl} title={title} description={description} compact />
         </div>
       )}
@@ -259,7 +191,7 @@ export function QuickShareButton({
   );
 }
 
-/* ─── Full-Width Section Social Share & Metadata Preview Banner ─── */
+/* ─── Minimal Inline Section Share Strip ─── */
 
 export interface SectionShareBarProps {
   path: string;
@@ -272,7 +204,6 @@ export function SectionShareBar({
   path,
   title,
   description,
-  badge = 'Official Social Link Preview',
 }: SectionShareBarProps) {
   const [fullUrl, setFullUrl] = useState(() => resolveFullUrl(path));
 
@@ -281,31 +212,9 @@ export function SectionShareBar({
   }, [path]);
 
   return (
-    <div className="bg-gradient-to-r from-white via-emerald-50/40 to-amber-50/30 border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs no-print">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Live Social Metadata Preview Box */}
-        <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 font-black text-xs shrink-0 shadow-2xs">
-            GJ
-          </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <Sparkles className="w-2.5 h-2.5 text-amber-500" strokeWidth={2.25} />
-                {badge}
-              </span>
-              <span className="text-[11px] font-semibold text-slate-400 truncate">{fullUrl}</span>
-            </div>
-            <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">{title}</h3>
-            <p className="text-[11px] sm:text-xs text-slate-600 line-clamp-1">{description}</p>
-          </div>
-        </div>
-
-        {/* Share Action Buttons */}
-        <div className="shrink-0">
-          <ShareButtons url={fullUrl} title={title} description={description} />
-        </div>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-slate-200 text-[12.5px] no-print">
+      <span className="text-slate-500 truncate max-w-xl">{title}</span>
+      <ShareButtons url={fullUrl} title={title} description={description} />
     </div>
   );
 }

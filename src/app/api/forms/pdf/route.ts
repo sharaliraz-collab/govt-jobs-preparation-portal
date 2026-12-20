@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const MAX_BODY_BYTES = 512 * 1024; // 512 KB cap for form JSON payloads
+const MAX_BODY_BYTES = 1536 * 1024; // 1.5 MB cap for form JSON payloads (including optional passport photo)
 
 export async function POST(req: NextRequest) {
   const startedAt = performance.now();

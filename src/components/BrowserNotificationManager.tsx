@@ -72,7 +72,7 @@ export default function BrowserNotificationManager() {
           return;
         }
       } catch {
-        /* fallback to direct Notification constructor */
+        /* fallback */
       }
 
       try {
@@ -83,7 +83,7 @@ export default function BrowserNotificationManager() {
           n.close();
         };
       } catch {
-        /* browser blocked direct Notification */
+        /* blocked */
       }
     },
     []
@@ -102,7 +102,6 @@ export default function BrowserNotificationManager() {
           const seen = loadIdSet(SEEN_OS_KEY);
           const unseen = list.filter((item) => !seen.has(item.id));
           if (unseen.length > 0) {
-            // Notify at most 1 freshest item per check so users are never spammed
             const top = unseen[0];
             await showNativeNotification(
               `GovtJobs.pk · ${top.badge}`,
@@ -121,7 +120,6 @@ export default function BrowserNotificationManager() {
     [showNativeNotification]
   );
 
-  // Initialize Notification support, Service Worker registration, and periodic alert check
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const isSupported = 'Notification' in window;
@@ -157,7 +155,6 @@ export default function BrowserNotificationManager() {
     return () => window.clearInterval(intervalId);
   }, [fetchAndDispatchLatest]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     if (!open) return;
     const onDocClick = (e: MouseEvent) => {
@@ -171,7 +168,7 @@ export default function BrowserNotificationManager() {
 
   const handleEnableBrowserAlerts = async () => {
     if (!supported) {
-      setStatusMsg('Your browser does not support desktop alerts. Use this Alerts inbox instead.');
+      setStatusMsg('Desktop notifications are not supported by this browser.');
       return;
     }
     try {
@@ -180,41 +177,38 @@ export default function BrowserNotificationManager() {
       if (result === 'granted') {
         window.localStorage.setItem(ENABLED_KEY, '1');
         setEnabled(true);
-        setStatusMsg('Browser notifications enabled! Welcome alert sent.');
+        setStatusMsg('Browser notifications enabled.');
 
-        // Mark currently loaded items as seen after welcoming so next new job/news fires cleanly
         const seen = loadIdSet(SEEN_OS_KEY);
         for (const it of items) seen.add(it.id);
         saveIdSet(SEEN_OS_KEY, seen);
 
         await showNativeNotification(
-          'GovtJobs.pk Browser Alerts Enabled',
-          'You will now receive new government job postings, official exam news, and daily MCQ challenges right in your browser.',
+          'GovtJobs.pk Alerts Enabled',
+          'You will receive new government job postings and official exam notices here.',
           '/jobs',
           'govtjobs-welcome-alert'
         );
       } else if (result === 'denied') {
         setEnabled(false);
-        setStatusMsg(
-          'Notifications are blocked in browser settings. Click the lock icon in your address bar to allow.'
-        );
+        setStatusMsg('Notifications are blocked in your browser address bar settings.');
       }
     } catch {
-      setStatusMsg('Could not request browser permission.');
+      setStatusMsg('Could not request notification permission.');
     }
   };
 
   const handleSendTestAlert = async () => {
     const sample = items[0];
     await showNativeNotification(
-      sample ? `GovtJobs.pk · ${sample.badge}` : 'GovtJobs.pk Live Alert',
+      sample ? `GovtJobs.pk · ${sample.badge}` : 'GovtJobs.pk Alert',
       sample
         ? sample.title
-        : 'Browser alerts are active — new government jobs & daily quizzes will notify you here.',
-      sample?.url || '/forms/pension-papers',
+        : 'Browser alerts are active for new government jobs and announcements.',
+      sample?.url || '/jobs',
       `govtjobs-test-${Date.now()}`
     );
-    setStatusMsg('Test notification sent to your browser.');
+    setStatusMsg('Test notification sent.');
   };
 
   const markAllRead = () => {
@@ -235,97 +229,85 @@ export default function BrowserNotificationManager() {
   const unreadCount = items.filter((it) => !readIds.has(it.id)).length;
 
   return (
-    <div ref={panelRef} className="relative flex items-center gap-1.5 shrink-0">
-      {supported && permission !== 'granted' && (
-        <button
-          type="button"
-          onClick={handleEnableBrowserAlerts}
-          className="px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-100 text-[11px] font-semibold transition-colors whitespace-nowrap"
-        >
-          Allow Alerts
-        </button>
-      )}
-
+    <div ref={panelRef} className="relative flex items-center shrink-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-[11px] font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap"
+        aria-label="Updates and notifications"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-950 transition-colors whitespace-nowrap"
       >
         <span>Alerts</span>
         {unreadCount > 0 && (
-          <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold tabular-nums">
-            {unreadCount}
-          </span>
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"
+            aria-label={`${unreadCount} unread updates`}
+          />
         )}
       </button>
 
       {open && (
-        <div className="fixed sm:absolute right-2 sm:right-0 top-10 sm:top-full sm:mt-2 w-[calc(100vw-1rem)] sm:w-[360px] max-w-[380px] bg-white text-slate-900 rounded-xl border border-slate-200 shadow-xl z-[120] overflow-hidden">
-          <div className="px-4 py-3 bg-sky-50/80 border-b border-sky-100 flex items-center justify-between gap-2">
+        <div className="fixed sm:absolute right-3 sm:right-0 top-14 sm:top-full sm:mt-3 w-[calc(100vw-1.5rem)] sm:w-[360px] max-w-[380px] bg-white text-slate-900 rounded-lg border border-slate-200 shadow-lg z-[120] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-slate-950">
-                Live GovtJobs.pk Alerts &amp; Notifications
-              </p>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[13px] font-semibold text-slate-900">Recent Updates</p>
+              <p className="text-[11.5px] text-slate-500">
                 {enabled
-                  ? 'Browser alerts active — new jobs & daily quizzes notify automatically.'
-                  : 'Allow browser alerts to get new job & exam updates immediately.'}
+                  ? 'Browser alerts active for new notices.'
+                  : 'Enable browser alerts for new jobs and notices.'}
               </p>
             </div>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={markAllRead}
-                className="shrink-0 text-[11px] font-medium text-sky-800 hover:underline"
+                className="shrink-0 text-[11.5px] font-medium text-slate-600 hover:text-slate-950 underline underline-offset-2"
               >
                 Mark read
               </button>
             )}
           </div>
 
-          {/* Browser Permission Control Row */}
-          <div className="px-4 py-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
             {permission === 'granted' ? (
               <>
-                <span className="text-[11px] font-semibold text-emerald-700">
-                  Browser Notifications: Allowed
+                <span className="text-[11.5px] font-medium text-emerald-800">
+                  Browser alerts active
                 </span>
                 <button
                   type="button"
                   onClick={handleSendTestAlert}
-                  className="px-2.5 py-1 rounded-md border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] font-semibold transition-colors"
+                  className="text-[11.5px] font-medium text-slate-700 hover:text-slate-950 underline underline-offset-2"
                 >
-                  Send Test Notification
+                  Send test
                 </button>
               </>
             ) : (
               <>
-                <span className="text-[11px] text-slate-600">
-                  {permission === 'denied'
-                    ? 'Blocked in browser address bar'
-                    : 'Get instant alerts in Chrome / Edge / Android'}
+                <span className="text-[11.5px] text-slate-500">
+                  {permission === 'denied' ? 'Blocked in browser settings' : 'Desktop & mobile browser alerts'}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleEnableBrowserAlerts}
-                  className="px-2.5 py-1 rounded-md bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-semibold transition-colors"
-                >
-                  Allow in Browser
-                </button>
+                {supported && (
+                  <button
+                    type="button"
+                    onClick={handleEnableBrowserAlerts}
+                    className="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium transition-colors"
+                  >
+                    Allow alerts
+                  </button>
+                )}
               </>
             )}
           </div>
 
           {statusMsg && (
-            <div className="px-4 py-2 bg-slate-900 text-white text-[11px]">{statusMsg}</div>
+            <div className="px-4 py-2 bg-slate-900 text-white text-[11.5px]">{statusMsg}</div>
           )}
 
-          {/* Latest Alerts List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
             {items.length === 0 ? (
               <p className="px-4 py-6 text-center text-xs text-slate-500">
-                Loading latest jobs and notifications...
+                No recent updates right now.
               </p>
             ) : (
               items.map((item) => {
@@ -335,30 +317,20 @@ export default function BrowserNotificationManager() {
                     key={item.id}
                     href={item.url}
                     onClick={() => markOneRead(item.id)}
-                    className={`block px-4 py-2.5 hover:bg-sky-50/70 transition-colors ${
-                      unread ? 'bg-sky-50/35' : 'bg-white'
-                    }`}
+                    className="block px-4 py-3 hover:bg-slate-50 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                          item.type === 'tool'
-                            ? 'bg-amber-100 text-amber-900'
-                            : item.type === 'daily'
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-sky-100 text-sky-900'
-                        }`}
-                      >
+                      <span className="text-[10.5px] font-medium uppercase tracking-wider text-slate-400">
                         {item.badge}
                       </span>
                       {unread && (
-                        <span className="w-2 h-2 rounded-full bg-sky-600 shrink-0" aria-label="Unread" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0" />
                       )}
                     </div>
-                    <p className="mt-1 text-xs font-semibold text-slate-900 line-clamp-1">
+                    <p className="mt-1 text-[13px] font-medium text-slate-900 line-clamp-1">
                       {item.title}
                     </p>
-                    <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">
+                    <p className="text-[12px] text-slate-500 line-clamp-2 mt-0.5 leading-snug">
                       {item.body}
                     </p>
                   </Link>
@@ -367,20 +339,20 @@ export default function BrowserNotificationManager() {
             )}
           </div>
 
-          <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+          <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[12px]">
             <Link
               href="/news"
               onClick={() => setOpen(false)}
-              className="font-medium text-sky-800 hover:underline"
+              className="font-medium text-slate-700 hover:text-slate-950"
             >
-              All Official News →
+              All announcements →
             </Link>
             <Link
               href="/jobs"
               onClick={() => setOpen(false)}
               className="font-medium text-slate-700 hover:text-slate-950"
             >
-              Latest Jobs →
+              All jobs →
             </Link>
           </div>
         </div>

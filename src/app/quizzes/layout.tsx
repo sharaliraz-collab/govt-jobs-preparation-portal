@@ -9,8 +9,8 @@ export default function QuizzesLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#f8fafc]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 lg:flex lg:items-start lg:gap-7">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-8 lg:py-10 lg:flex lg:items-start lg:gap-10">
         <SubjectSidebar />
         <div className="flex-1 min-w-0">{children}</div>
       </div>

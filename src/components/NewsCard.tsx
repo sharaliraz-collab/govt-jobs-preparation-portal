@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Pin, ArrowRight, ArrowLeft } from 'lucide-react';
 import { INews } from '@/lib/types';
 import { QuickShareButton } from './ShareButtons';
 
@@ -11,79 +10,67 @@ interface NewsCardProps {
   news: INews;
 }
 
-const categoryColors: Record<string, string> = {
-  'Exam Schedule': 'bg-blue-50 text-blue-700 border-blue-200',
-  'Result': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'Policy Update': 'bg-purple-50 text-purple-700 border-purple-200',
-  'Syllabus Update': 'bg-amber-50 text-amber-700 border-amber-200',
-  'General': 'bg-slate-50 text-slate-600 border-slate-200',
-};
-
 const NewsCard: React.FC<NewsCardProps> = ({ news }) => {
   const { t, i18n } = useTranslation();
   const isUr = i18n.language === 'ur';
 
   const title = isUr && news.titleUr ? news.titleUr : news.titleEn;
   const body = isUr && news.bodyUr ? news.bodyUr : news.bodyEn;
-  const dateFormatted = new Date(news.publishedAt || news.createdAt || Date.now()).toLocaleDateString(isUr ? 'ur-PK' : 'en-US', {
-    year: 'numeric',
+  const dateFormatted = new Date(
+    news.publishedAt || news.createdAt || Date.now()
+  ).toLocaleDateString(isUr ? 'ur-PK' : 'en-GB', {
+    day: 'numeric',
     month: 'short',
-    day: 'numeric'
+    year: 'numeric',
   });
-
-  const catStyle = categoryColors[news.category] || categoryColors['General'];
 
   return (
     <article
-      className={`card-premium p-5 flex flex-col justify-between ${
-        news.pinned ? 'border-l-4 border-l-govt-gold ring-1 ring-govt-gold/10' : ''
-      }`}
+      className="bg-white border border-slate-200 hover:border-slate-300 rounded-lg p-5 flex flex-col justify-between transition-colors"
       id={`news-card-${news._id}`}
     >
       <div>
-        <div className="flex items-center justify-between gap-2 mb-3 text-xs">
-          <span className={`font-bold px-2.5 py-1 rounded-full border ${catStyle}`}>
-            {news.category}
-          </span>
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500 mb-2.5">
+          <div className="flex items-center gap-2">
+            <span>{news.category}</span>
             {news.pinned && (
-              <span className="flex items-center gap-1 text-yellow-700 font-bold bg-govt-gold-light px-2.5 py-1 rounded-full border border-yellow-300">
-                <Pin className="w-3 h-3 fill-current" />
-                {t('news.pinned')}
-              </span>
+              <>
+                <span className="text-slate-300">·</span>
+                <span className="text-emerald-800 font-medium">{t('news.pinned')}</span>
+              </>
             )}
-            <QuickShareButton
-              path={`/news/${news._id}`}
-              title={title}
-              description={body?.slice(0, 140)}
-              badge={news.category || 'Official News'}
-            />
           </div>
+          <QuickShareButton
+            path={`/news/${news._id}`}
+            title={title}
+            description={body?.slice(0, 140)}
+          />
         </div>
 
         <Link href={`/news/${news._id}`} className="block group">
-          <h3 className={`text-base font-bold text-govt-charcoal group-hover:text-govt-emerald transition-colors duration-200 line-clamp-2 ${isUr ? 'font-urdu' : ''}`}>
+          <h3
+            className={`text-[16px] font-semibold text-slate-950 group-hover:text-emerald-800 transition-colors line-clamp-2 ${
+              isUr ? 'font-urdu' : ''
+            }`}
+          >
             {title}
           </h3>
         </Link>
 
-        <p className="text-xs text-slate-500 mt-2.5 line-clamp-3 leading-relaxed">
-          {body}
-        </p>
+        {body && (
+          <p className="text-[13.5px] text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+            {body}
+          </p>
+        )}
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-govt-muted">
-        <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-full">
-          <Calendar className="w-3.5 h-3.5 text-slate-400" />
-          <span className="font-medium">{dateFormatted}</span>
-        </div>
-
+      <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[12.5px]">
+        <span className="text-slate-400 tabular-nums">{dateFormatted}</span>
         <Link
           href={`/news/${news._id}`}
-          className="text-govt-emerald font-bold hover:text-govt-emerald-dark flex items-center gap-1.5 transition-colors duration-200"
+          className="font-medium text-emerald-800 hover:underline underline-offset-4"
         >
-          <span>{t('news.readMore')}</span>
-          {isUr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+          {t('news.readMore')} →
         </Link>
       </div>
     </article>

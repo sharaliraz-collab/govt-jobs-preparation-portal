@@ -230,10 +230,13 @@ export function buildPensionPagesHtml(
         <tr><td colspan="3"><b>Total</b></td>${yc(c.gv ? fromDays360(c.gv) : null)}</tr>
       </table>
       ${ln('14. Class of pension or commutation applied for', fu('cls', 52))}
-      ${ln('15. (Average) emoluments', v(c.avg ? 'Rs. ' + formatMoney(c.avg) : '', 36))}
-      ${ln('16. Proposed ordinary pension', v(c.netO ? 'Rs. ' + formatMoney(c.netO) + ' p.m.' : '', 36))}
-      ${ln('17. Proposed special additional pension, if any', v(c.nsp ? 'Rs. ' + formatMoney(c.nsp) + ' p.m.' : 'NIL', 36))}
-      ${ln('18. Proposed commutation*', v(c.lump ? 'RS. ' + formatMoney(c.lump) : '', 36))}
+      ${ln('15. (Average) emoluments', v(c.formulaApplied && c.avg ? 'Rs. ' + formatMoney(c.avg) : '', 36))}
+      ${ln('16. Proposed ordinary pension', v(c.formulaApplied && c.netO ? 'Rs. ' + formatMoney(c.netO) + ' p.m.' : '', 36))}
+      ${ln('17. Proposed special additional pension, if any', v(c.formulaApplied ? (c.nsp ? 'Rs. ' + formatMoney(c.nsp) + ' p.m.' : 'NIL') : '', 36))}
+      ${ln(
+        c.isExpiredInService ? '18. Proposed gratuity / commutation*' : '18. Proposed commutation*',
+        v(c.formulaApplied && c.lump ? 'RS. ' + formatMoney(c.lump) : '', 36)
+      )}
       ${ln('19. Place of payment', fu('pplace', 46))}
       ${ln('20. Date from which pension is to commence', v(c.from, 32))}
       <p>Office: ${fu('office', 58)}</p>
@@ -306,20 +309,27 @@ export function buildPensionPagesHtml(
         </tr>
       </table>
       <p><b>Gross Pension*</b> = Rs. ${v(
-        formatMoney(c.gross),
+        c.formulaApplied ? formatMoney(c.gross) : '',
         28
-      )} &nbsp;<span class="pp-sm">(Avg emoluments × 7/300 × ${
-    c.T ? `${Number(c.completedYearsForPension.toFixed(2))} yrs` : 'qualifying yrs'
-  }, max 30)</span></p>
-      <p><b>Amount of net ordinary pension (${100 - (+g('pct') || 0)}%)</b> = Rs. ${v(
-        formatMoney(c.netO),
-        28
-      )} per month</p>
+      )} &nbsp;<span class="pp-sm">${
+    c.formulaApplied
+      ? c.isServiceGratuity
+        ? `(Service Gratuity: ${c.isExpiredInService ? '1.5' : '1.0'} × Emoluments × ${Number(
+            c.completedYearsForPension.toFixed(2)
+          )} yrs)`
+        : `(${c.govtRule === 'federal' ? 'Federal' : 'Sindh'} Rule: Emoluments × 7/300 × ${
+            c.T ? `${Number(c.completedYearsForPension.toFixed(2))} yrs` : 'qualifying yrs'
+          }, max 30)`
+      : '(Avg emoluments × 7/300 × qualifying yrs, max 30)'
+  }</span></p>
+      <p><b>Amount of net ${c.isExpiredInService ? 'family / ordinary' : 'ordinary'} pension${
+    c.formulaApplied && !c.isServiceGratuity ? ` (${100 - c.effectivePct}%)` : ''
+  }</b> = Rs. ${v(c.formulaApplied ? formatMoney(c.netO) : '', 28)} per month</p>
       <p class="pp-footnote">* Please see Rule 4.4 (2) West Pakistan Civil Services Pension Rules.</p>
     </div>
   `);
 
-  // ── PAGE 7: SECTION (4) SPECIAL PENSION & SECTION (5) COMMUTATION ──
+  // ── PAGE 7: SECTION (4) SPECIAL PENSION & SECTION (5) COMMUTATION / GRATUITY ──
   pages.push(`
     <p class="pp-r"><b>Fourth Page · Page – 6</b></p>
     <h4>Section (4) – Calculation of Special Additional Pension</h4>
@@ -341,46 +351,54 @@ export function buildPensionPagesHtml(
       `Amount of special additional pension in Grade III (A×${esc(g('ra'))} subject to max Rs. ${esc(
         g('xa')
       )})`,
-      `${v(c.sa ? 'Rs. ' + formatMoney(c.sa) : '', 24)} per month`
+      `${v(c.formulaApplied && c.sa ? 'Rs. ' + formatMoney(c.sa) : '', 24)} per month`
     )}
     ${ln(
       `Amount of special additional pension in Grade II (B×${esc(g('rb'))} subject to max Rs. ${esc(
         g('xb')
       )})`,
-      `${v(c.sb ? 'Rs. ' + formatMoney(c.sb) : '', 24)} per month`
+      `${v(c.formulaApplied && c.sb ? 'Rs. ' + formatMoney(c.sb) : '', 24)} per month`
     )}
     ${ln(
       `Amount of special additional pension in Grade I (C×${esc(g('rc'))} subject to max Rs. ${esc(
         g('xc')
       )})`,
-      `${v(c.sc ? 'Rs. ' + formatMoney(c.sc) : '', 24)} per month`
+      `${v(c.formulaApplied && c.sc ? 'Rs. ' + formatMoney(c.sc) : '', 24)} per month`
     )}
     ${ln(
       'Total special additional pension admissible after applying prescribed maximum',
-      `${v(c.sp ? 'Rs. ' + formatMoney(c.sp) : '', 24)} per month`
+      `${v(c.formulaApplied && c.sp ? 'Rs. ' + formatMoney(c.sp) : '', 24)} per month`
     )}
     ${ln(
       'Less 1/4th (if the applicant comes under the Pension Commutation scheme)',
-      `${v(c.q ? 'Rs. ' + formatMoney(c.q) : '', 24)} per month`
+      `${v(c.formulaApplied && c.q ? 'Rs. ' + formatMoney(c.q) : '', 24)} per month`
     )}
     ${ln(
       '<b>Amount of net special additional pension</b>',
-      `${v(c.nsp ? 'Rs. ' + formatMoney(c.nsp) : '', 24)} per month`
+      `${v(c.formulaApplied && c.nsp ? 'Rs. ' + formatMoney(c.nsp) : '', 24)} per month`
     )}
     <p class="pp-footnote">* Officers drawing pay above Rs. 3,000 up to Rs. 3,250 p.m.: Rs. 25 p.m./yr. ** Above Rs. 3,250: Rs. 45 p.m./yr. *** Above Rs. 3,500: Rs. 45 p.m./yr. Combined maximum of Grades III &amp; I: Rs. 225 / 350 p.m.</p>
 
     <h4>Total Net Pension</h4>
-    ${ln('Amount of net ordinary pension', `${v(formatMoney(c.netO), 28)} Rs.`)}
-    ${ln('Amount of net special additional pension', `${v(formatMoney(c.nsp), 28)} Rs.`)}
-    ${ln('<b>Amount of total net pension</b>', `${v(formatMoney(c.tn), 28)} <b>Rs.</b>`)}
+    ${ln('Amount of net ordinary pension', `${v(c.formulaApplied ? formatMoney(c.netO) : '', 28)} Rs.`)}
+    ${ln('Amount of net special additional pension', `${v(c.formulaApplied ? formatMoney(c.nsp) : '', 28)} Rs.`)}
+    ${ln('<b>Amount of total net pension</b>', `${v(c.formulaApplied ? formatMoney(c.tn) : '', 28)} <b>Rs.</b>`)}
 
-    <h4>Section (5) – Calculation of Commutation</h4>
-    ${ln('Amount of ordinary pension surrendered [See Section (3)]', `${v(formatMoney(c.surO), 28)} Rs.`)}
-    ${ln('Amount of special additional pension surrendered [See Section (4)]', `${v(formatMoney(c.q), 28)} Rs.`)}
-    ${ln('<b>Total amount surrendered</b>', `${v(formatMoney(c.sur), 28)} <b>Rs.</b>`)}
-    ${ln('Age (next birthday)', `${v(c.age ?? '', 20)} years`)}
-    ${ln('Rate of commutation for every rupee surrendered', `${v(c.rate ? c.rate.toFixed(4) : '', 28)} Rs.`)}
-    ${ln('<b>Lump sum commutation</b> (surrendered × 12 × rate)', `${v(formatMoney(c.lump), 28)} <b>Rs.</b>`)}
+    <h4>Section (5) – Calculation of ${c.isExpiredInService || c.isServiceGratuity ? 'Gratuity / Commutation' : 'Commutation'}</h4>
+    ${ln(
+      `Amount of ordinary pension surrendered${c.formulaApplied && !c.isServiceGratuity ? ` (${c.effectivePct}%)` : ''} [See Section (3)]`,
+      `${v(c.formulaApplied ? formatMoney(c.surO) : '', 28)} Rs.`
+    )}
+    ${ln('Amount of special additional pension surrendered [See Section (4)]', `${v(c.formulaApplied ? formatMoney(c.q) : '', 28)} Rs.`)}
+    ${ln('<b>Total amount surrendered</b>', `${v(c.formulaApplied ? formatMoney(c.sur) : '', 28)} <b>Rs.</b>`)}
+    ${ln('Age (next birthday)', `${v(c.formulaApplied ? (c.age ?? '') : '', 20)} years`)}
+    ${ln('Rate of commutation for every rupee surrendered', `${v(c.formulaApplied && c.rate ? c.rate.toFixed(4) : '', 28)} Rs.`)}
+    ${ln(
+      c.isServiceGratuity
+        ? `<b>Lump sum Service Gratuity</b> (${c.isExpiredInService ? '1.5' : '1.0'} × emoluments × yrs)`
+        : `<b>Lump sum ${c.lumpLabel.toLowerCase()}</b> (surrendered × 12 × rate)`,
+      `${v(c.formulaApplied ? formatMoney(c.lump) : '', 28)} <b>Rs.</b>`
+    )}
   `);
 
   // ── PAGE 8: SECTION (6) REMARKS & SECTION (7) ORDERS ────────────────

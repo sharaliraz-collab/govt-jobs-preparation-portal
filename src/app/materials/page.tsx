@@ -4,10 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import MaterialCard from '@/components/MaterialCard';
-import AdSlot from '@/components/AdSlot';
 import Loader from '@/components/Loader';
 import { SectionShareBar } from '@/components/ShareButtons';
-import { Search, BookOpen, RefreshCw } from 'lucide-react';
 import { IMaterial } from '@/lib/types';
 
 export default function MaterialsPage() {
@@ -27,7 +25,7 @@ export default function MaterialsPage() {
     'Computer Science',
     'Mathematics & Intelligence',
     'Everyday Science',
-    'Current Affairs'
+    'Current Affairs',
   ];
 
   useEffect(() => {
@@ -42,7 +40,7 @@ export default function MaterialsPage() {
       if (subject) params.append('subject', subject);
 
       const res = await axios.get(`/api/materials?${params.toString()}`);
-      setMaterials(res.data);
+      setMaterials(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error loading test materials:', err);
     } finally {
@@ -62,85 +60,80 @@ export default function MaterialsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-      <div className="border-b border-govt-border pb-4">
-        <h1 className={`text-2xl md:text-3xl font-extrabold text-govt-charcoal ${isUr ? 'font-urdu' : ''}`}>
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-10">
+      <div className="max-w-2xl">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-emerald-800">
+          Study Archive
+        </p>
+        <h1 className={`mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 ${isUr ? 'font-urdu' : ''}`}>
           {t('materials.title')}
         </h1>
-        <p className="text-xs md:text-sm text-govt-muted mt-1">
+        <p className="mt-2 text-[14.5px] text-slate-600 leading-relaxed">
           {t('materials.subtitle')}
         </p>
       </div>
 
-      <SectionShareBar
-        path="/materials"
-        title="Solved Past Papers & Syllabus PDFs — FPSC, PPSC, SPSC & NTS"
-        description="Download free solved past papers, official exam syllabi, and subject study notes on GovtJobs.pk."
-        badge="Study Materials PDF"
-      />
+      {/* Filter Bar */}
+      <form
+        onSubmit={handleSearchSubmit}
+        className="border-y border-slate-200 py-5 flex flex-col md:flex-row items-stretch md:items-center gap-3"
+      >
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search past paper or syllabus title..."
+          className="flex-1 h-10 px-3.5 text-sm border border-slate-300 rounded-md bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-950"
+        />
 
-      {/* Filter bar */}
-      <form onSubmit={handleSearchSubmit} className="bg-white p-4 sm:p-5 rounded-2xl border border-govt-border shadow-sm flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        <div className="relative w-full md:w-1/2">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search material title, past paper..."
-            className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald"
-          />
-        </div>
+        <select
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          aria-label="Filter by subject"
+          className="md:w-64 h-10 px-3 text-sm border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:border-slate-950"
+        >
+          <option value="">{t('materials.filterSubject')}</option>
+          {subjects.map((sub) => (
+            <option key={sub} value={sub}>{sub}</option>
+          ))}
+        </select>
 
-        <div className="w-full md:w-1/3">
-          <select
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            aria-label="Filter by subject"
-            className="w-full px-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald bg-white"
-          >
-            <option value="">{t('materials.filterSubject')}</option>
-            {subjects.map((sub) => (
-              <option key={sub} value={sub}>{sub}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex gap-2 w-full md:w-auto justify-end">
+        <div className="flex items-center gap-3 justify-end">
           <button
             type="button"
             onClick={handleClear}
-            className="text-xs sm:text-sm text-govt-muted hover:text-govt-red font-semibold flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl"
+            className="text-[13px] font-medium text-slate-500 hover:text-slate-950 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
             Reset
           </button>
           <button
             type="submit"
-            className="text-xs sm:text-sm bg-govt-emerald hover:bg-govt-emerald-dark text-white font-bold px-5 py-2.5 rounded-xl transition"
+            className="h-10 px-5 rounded-md bg-slate-950 hover:bg-slate-800 text-white text-sm font-medium transition-colors"
           >
             Search
           </button>
         </div>
       </form>
 
-      <AdSlot format="horizontal" />
-
-      {/* Materials List */}
       {loading ? (
         <Loader />
       ) : materials.length === 0 ? (
-        <div className="bg-white p-12 rounded-xl text-center border border-govt-border">
-          <BookOpen className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm text-govt-muted">{t('materials.noMaterials')}</p>
+        <div className="py-12 text-center border-b border-slate-200">
+          <p className="text-sm text-slate-500">{t('materials.noMaterials')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {materials.map((mat) => (
-            <MaterialCard key={mat._id} material={mat} />
+          {materials.map((item) => (
+            <MaterialCard key={item._id} material={item} />
           ))}
         </div>
       )}
+
+      <SectionShareBar
+        path="/materials"
+        title="Solved Past Papers & Syllabus PDFs — FPSC, PPSC, SPSC & NTS"
+        description="Download solved past papers, exam syllabi, and subject study notes."
+      />
     </div>
   );
 }

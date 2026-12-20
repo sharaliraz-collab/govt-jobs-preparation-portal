@@ -5,10 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import JobCard from '@/components/JobCard';
-import AdSlot from '@/components/AdSlot';
 import Loader from '@/components/Loader';
 import { SectionShareBar } from '@/components/ShareButtons';
-import { Search, Filter, RefreshCw } from 'lucide-react';
 import { IJob } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +20,6 @@ function JobsContent() {
   const [jobs, setJobs] = useState<IJob[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters state
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [location, setLocation] = useState(searchParams.get('location') || '');
@@ -40,7 +37,7 @@ function JobsContent() {
     try {
       const queryStr = searchParams.toString();
       const res = await axios.get(`/api/jobs?${queryStr}`);
-      setJobs(res.data);
+      setJobs(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error fetching jobs:', err);
     } finally {
@@ -67,45 +64,36 @@ function JobsContent() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-10">
       {/* Header */}
-      <div className="border-b border-govt-border pb-4">
-        <h1 className={`text-2xl md:text-3xl font-extrabold text-govt-charcoal ${isUr ? 'font-urdu' : ''}`}>
+      <div className="max-w-2xl">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-emerald-800">
+          Public Sector Vacancies
+        </p>
+        <h1 className={`mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 ${isUr ? 'font-urdu' : ''}`}>
           {t('jobs.title')}
         </h1>
-        <p className="text-xs md:text-sm text-govt-muted mt-1">
+        <p className="mt-2 text-[14.5px] text-slate-600 leading-relaxed">
           {t('jobs.subtitle')}
         </p>
       </div>
 
-      <SectionShareBar
-        path="/jobs"
-        title="Pakistan Government Jobs 2026 — FPSC, PPSC, SPSC, STS & Federal Vacancies"
-        description="Explore verified federal and provincial government job announcements with official advertisement clippings and deadlines."
-        badge="Official Jobs Portal"
-      />
-
-      {/* Filter Toolbar */}
-      <form onSubmit={handleApplyFilters} className="bg-white p-4 sm:p-5 rounded-2xl border border-govt-border shadow-sm space-y-4">
+      {/* Filter Bar */}
+      <form onSubmit={handleApplyFilters} className="border-y border-slate-200 py-5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Keyword Search */}
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Title, department..."
-              className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald"
-            />
-          </div>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search job title or department..."
+            className="h-10 px-3.5 text-sm border border-slate-300 rounded-md bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-950"
+          />
 
-          {/* Category Dropdown */}
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter by category"
-            className="w-full px-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald bg-white"
+            className="h-10 px-3 text-sm border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:border-slate-950"
           >
             <option value="">{t('jobs.filterCategory')}</option>
             {categories.map((cat) => (
@@ -113,12 +101,11 @@ function JobsContent() {
             ))}
           </select>
 
-          {/* Location Dropdown */}
           <select
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             aria-label="Filter by location"
-            className="w-full px-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald bg-white"
+            className="h-10 px-3 text-sm border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:border-slate-950"
           >
             <option value="">{t('jobs.filterLocation')}</option>
             {locations.map((loc) => (
@@ -126,12 +113,11 @@ function JobsContent() {
             ))}
           </select>
 
-          {/* Status Dropdown */}
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             aria-label="Filter by status"
-            className="w-full px-3 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-govt-emerald bg-white"
+            className="h-10 px-3 text-sm border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:border-slate-950"
           >
             <option value="">{t('jobs.filterStatus')}</option>
             <option value="open">{t('jobs.statusOpen')}</option>
@@ -140,39 +126,35 @@ function JobsContent() {
           </select>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 pt-1">
           <button
             type="button"
             onClick={handleClearFilters}
-            className="text-xs sm:text-sm text-govt-muted hover:text-govt-red font-semibold flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition"
+            className="text-[13px] font-medium text-slate-500 hover:text-slate-950 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
             {t('common.clearFilters')}
           </button>
-
           <button
             type="submit"
-            className="text-xs sm:text-sm bg-govt-emerald hover:bg-govt-emerald-dark text-white font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm"
+            className="h-9 px-4 rounded-md bg-slate-950 hover:bg-slate-800 text-white text-[13px] font-medium transition-colors"
           >
-            <Filter className="w-3.5 h-3.5" />
-            <span>Apply Filters</span>
+            Apply filters
           </button>
         </div>
       </form>
-
-      <AdSlot format="horizontal" />
 
       {/* Jobs Grid */}
       {loading ? (
         <Loader />
       ) : jobs.length === 0 ? (
-        <div className="bg-white p-12 rounded-xl text-center border border-govt-border space-y-3">
-          <p className="text-sm font-semibold text-govt-charcoal">{t('jobs.noJobs')}</p>
+        <div className="py-12 text-center border-b border-slate-200 space-y-3">
+          <p className="text-sm text-slate-600">{t('jobs.noJobs')}</p>
           <button
+            type="button"
             onClick={handleClearFilters}
-            className="text-xs bg-govt-emerald text-white px-4 py-2 rounded-lg font-bold hover:bg-govt-emerald-dark"
+            className="text-sm font-medium text-emerald-800 hover:underline underline-offset-4"
           >
-            Reset All Filters
+            Reset filters
           </button>
         </div>
       ) : (
@@ -182,6 +164,12 @@ function JobsContent() {
           ))}
         </div>
       )}
+
+      <SectionShareBar
+        path="/jobs"
+        title="Pakistan Government Jobs 2026 — FPSC, PPSC, SPSC, STS & Federal Vacancies"
+        description="Verified federal and provincial government job announcements with deadlines."
+      />
     </div>
   );
 }

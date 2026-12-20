@@ -33,6 +33,8 @@ export type PensionFormData = Record<string, string>;
 
 export const DEFAULT_PENSION_DATA: PensionFormData = {
   font: 'BOOK',
+  useFormula: 'yes', // 'ask' | 'yes' | 'no'
+  govtRule: 'sindh', // 'sindh' (35% Commutation / 25% Death Gratuity) | 'federal' (25% Commutation / 25% Death Gratuity)
   roundRule: 'official', // 'official' (>= 6 months rounds up to next year, max 30) | 'exact'
   nat: 'PAKISTANI',
   pct: '35',
@@ -45,14 +47,17 @@ export const DEFAULT_PENSION_DATA: PensionFormData = {
   xt: '',
   pre: 'Mr.',
   rel: 'S/O',
-  kind: 'Retired',
+  kind: 'Retired', // 'Retired' | 'Expired' (Expired in Service)
   qtr: 'No',
   cls: 'SUPERANNUATION PENSION',
   chargeHalf: 'Afternoon',
+  rev_autofillMonths: 'yes',
 };
 
 export const SAMPLE_PENSION_DATA: PensionFormData = {
   ...DEFAULT_PENSION_DATA,
+  useFormula: 'yes',
+  govtRule: 'sindh',
   pid: '10482915',
   pre: 'Mr.',
   name: 'ABDUL GHAFFAR SOOMRO',
@@ -86,6 +91,26 @@ export const SAMPLE_PENSION_DATA: PensionFormData = {
   chargeHalf: 'Afternoon',
   lastpay: '96850',
   emol: '96850',
+  lpc_personalPay: '',
+  lpc_offPay: '',
+  lpc_hra: '11200',
+  lpc_conveyance: '5000',
+  lpc_medical: '3500',
+  lpc_adhoc: '42614',
+  lpc_specialAllow: '14528',
+  lpc_otherAllowLabel: 'Exchange Compensation / Teaching Allowance',
+  lpc_otherAllow: '1500',
+  ded_gpf: '6400',
+  ded_bf: '1200',
+  ded_gi: '650',
+  ded_tax: '4850',
+  ded_house: '',
+  ded_advance: '',
+  ded_other: '',
+  rev_recoveryNature: 'NIL',
+  rev_recoveryAmount: '0',
+  rev_recoveryInst: 'NIL',
+  rev_autofillMonths: 'yes',
   g0n: 'SINDH',
   g0f: '12-Aug-1994',
   g0t: '14-Mar-2026',
@@ -302,6 +327,13 @@ export interface PensionRowCalc {
 }
 
 export interface PensionCalculations {
+  formulaApplied: boolean;
+  govtRule: 'sindh' | 'federal';
+  isExpiredInService: boolean;
+  lumpLabel: 'Gratuity' | 'Commutation';
+  isServiceGratuity: boolean;
+  serviceGratuity: number;
+  effectivePct: number;
   T: YMD | null;
   nq: number;
   ml: number;
@@ -331,10 +363,20 @@ export interface PensionCalculations {
   lump: number;
   lumpWords: string;
   from: string;
+  // A.T.C.5 LPC All Pays & Allowances + Reverse Page Deductions
+  lpcGrossTotal: number;
+  lpcDeductionsTotal: number;
+  lpcFundsOtherTotal: number;
+  lpcTaxMonthly: number;
+  lpcNetPay: number;
 }
 
 export function calculatePension(D: PensionFormData): PensionCalculations {
   const g = (k: string) => D[k] || '';
+  const num = (k: string) => {
+    const v = Number(String(g(k)).replace(/,/g, '').trim());
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  };
   const sumRanges = (prefix: string, count: number) => {
     let total = 0;
     for (let i = 0; i < count; i++) {
@@ -343,6 +385,32 @@ export function calculatePension(D: PensionFormData): PensionCalculations {
     }
     return total;
   };
+
+  const formulaApplied = g('useFormula') === 'yes';
+  const govtRule: 'sindh' | 'federal' = g('govtRule') === 'federal' ? 'federal' : 'sindh';
+  const isExpiredInService = g('kind') === 'Expired';
+
+  // Always calculate A.T.C.5 LPC Full Pays & Allowances + Reverse Deductions
+  const lpcGrossTotal =
+    num('lastpay') +
+    num('lpc_personalPay') +
+    num('lpc_offPay') +
+    num('lpc_hra') +
+    num('lpc_conveyance') +
+    num('lpc_medical') +
+    num('lpc_adhoc') +
+    num('lpc_specialAllow') +
+    num('lpc_otherAllow');
+  const lpcTaxMonthly = num('ded_tax');
+  const lpcFundsOtherTotal =
+    num('ded_gpf') +
+    num('ded_bf') +
+    num('ded_gi') +
+    num('ded_house') +
+    num('ded_advance') +
+    num('ded_other');
+  const lpcDeductionsTotal = lpcFundsOtherTotal + lpcTaxMonthly;
+  const lpcNetPay = Math.max(0, lpcGrossTotal - lpcDeductionsTotal);
 
   const T = diffYMD(g('doj'), g('dor'));
   const t0 = T ? toDays360(T) : 0;
@@ -377,10 +445,129 @@ export function calculatePension(D: PensionFormData): PensionCalculations {
     pr.push({ x, rt, am });
   }
 
+  const dob = parseDateStr(g('dob'));
+  const dor = parseDateStr(g('dor'));
+  let age: number | null = null;
+  if (dob && dor && dor >= dob) {
+    let years = dor.getUTCFullYear() - dob.getUTCFullYear();
+    if (
+      dor.getUTCMonth() < dob.getUTCMonth() ||
+      (dor.getUTCMonth() === dob.getUTCMonth() && dor.getUTCDate() < dob.getUTCDate())
+    ) {
+      years--;
+    }
+    age = years + 1; // Age next birthday
+  }
+
+  const from = dor ? formatDateUTC(new Date(dor.getTime() + 86400000)) : '';
+
+  // Respect user wish: if formula is NOT enabled ('ask' or 'no'), keep financial calculations blank
+  if (!formulaApplied) {
+    return {
+      formulaApplied: false,
+      govtRule,
+      isExpiredInService,
+      lumpLabel: isExpiredInService ? 'Gratuity' : 'Commutation',
+      isServiceGratuity: false,
+      serviceGratuity: 0,
+      effectivePct: 0,
+      T,
+      nq,
+      ml,
+      gv,
+      ad,
+      net,
+      tq,
+      tqYMD,
+      completedYearsForPension,
+      pr,
+      pm,
+      ps,
+      avg: 0,
+      gross: 0,
+      surO: 0,
+      netO: 0,
+      sa: 0,
+      sb: 0,
+      sc: 0,
+      sp: 0,
+      q: 0,
+      nsp: 0,
+      tn: 0,
+      sur: 0,
+      age,
+      rate: 0,
+      lump: 0,
+      lumpWords: '',
+      from,
+      lpcGrossTotal,
+      lpcDeductionsTotal,
+      lpcFundsOtherTotal,
+      lpcTaxMonthly,
+      lpcNetPay,
+    };
+  }
+
   const avg = pm > 0 ? ps / pm : +g('emol') || +g('lastpay') || 0;
-  const gross = (avg * 7) / 300 * completedYearsForPension;
-  const pct = Math.min(100, Math.max(0, +g('pct') || 0));
-  const surO = (gross * pct) / 100;
+
+  // Service Gratuity check (5 to < 10 qualifying years — no monthly ordinary pension)
+  const isServiceGratuity =
+    Boolean(tqYMD) && completedYearsForPension >= 5 && completedYearsForPension < 10;
+
+  if (isServiceGratuity) {
+    const multiplier = isExpiredInService ? 1.5 : 1.0;
+    const serviceGratuity = avg * multiplier * completedYearsForPension;
+    return {
+      formulaApplied: true,
+      govtRule,
+      isExpiredInService,
+      lumpLabel: 'Gratuity',
+      isServiceGratuity: true,
+      serviceGratuity,
+      effectivePct: 0,
+      T,
+      nq,
+      ml,
+      gv,
+      ad,
+      net,
+      tq,
+      tqYMD,
+      completedYearsForPension,
+      pr,
+      pm,
+      ps,
+      avg,
+      gross: 0,
+      surO: 0,
+      netO: 0,
+      sa: 0,
+      sb: 0,
+      sc: 0,
+      sp: 0,
+      q: 0,
+      nsp: 0,
+      tn: 0,
+      sur: 0,
+      age,
+      rate: 0,
+      lump: serviceGratuity,
+      lumpWords: amountToWords(serviceGratuity),
+      from,
+      lpcGrossTotal,
+      lpcDeductionsTotal,
+      lpcFundsOtherTotal,
+      lpcTaxMonthly,
+      lpcNetPay,
+    };
+  }
+
+  // Standard Pension + Commutation (Retired) OR Family Pension + 25% Gratuity (Expired in Service)
+  const gross = ((avg * 7) / 300) * completedYearsForPension;
+  const defaultPct = isExpiredInService || govtRule === 'federal' ? 25 : 35;
+  const effectivePct =
+    g('pct') !== '' ? Math.min(100, Math.max(0, +g('pct') || 0)) : defaultPct;
+  const surO = (gross * effectivePct) / 100;
   const netO = gross - surO;
 
   const capGrade = (yKey: string, rKey: string, maxKey: string) => {
@@ -400,27 +587,20 @@ export function calculatePension(D: PensionFormData): PensionCalculations {
   const tn = netO + nsp;
   const sur = surO + q;
 
-  const dob = parseDateStr(g('dob'));
-  const dor = parseDateStr(g('dor'));
-  let age: number | null = null;
-  if (dob && dor && dor >= dob) {
-    let years = dor.getUTCFullYear() - dob.getUTCFullYear();
-    if (
-      dor.getUTCMonth() < dob.getUTCMonth() ||
-      (dor.getUTCMonth() === dob.getUTCMonth() && dor.getUTCDate() < dob.getUTCDate())
-    ) {
-      years--;
-    }
-    age = years + 1; // Age next birthday
-  }
-
   const rate =
     age !== null && age >= 28 && age <= 60 ? COMMUTATION_RATES[age - 28] : 0;
   const lump = sur * 12 * rate;
   const lumpWords = amountToWords(lump);
-  const from = dor ? formatDateUTC(new Date(dor.getTime() + 86400000)) : '';
+  const lumpLabel: 'Gratuity' | 'Commutation' = isExpiredInService ? 'Gratuity' : 'Commutation';
 
   return {
+    formulaApplied: true,
+    govtRule,
+    isExpiredInService,
+    lumpLabel,
+    isServiceGratuity: false,
+    serviceGratuity: 0,
+    effectivePct,
     T,
     nq,
     ml,
@@ -450,6 +630,11 @@ export function calculatePension(D: PensionFormData): PensionCalculations {
     lump,
     lumpWords,
     from,
+    lpcGrossTotal,
+    lpcDeductionsTotal,
+    lpcFundsOtherTotal,
+    lpcTaxMonthly,
+    lpcNetPay,
   };
 }
 
@@ -540,11 +725,20 @@ export function validatePensionData(
       level: 'warning',
       step: 3,
       field: 'doj',
-      message: 'Qualifying service is under 10 years (minimum 10 years normally required for ordinary pension).',
+      message:
+        calc.tq >= 1800
+          ? 'Qualifying service is 5–9 years (Service Gratuity applies instead of monthly ordinary pension).'
+          : 'Qualifying service is under 5 years (verify Date of Joining and Retirement / Death Date).',
     });
   }
-  if (!calc.avg) {
-    issues.push({ level: 'error', step: 3, field: 'lastpay', message: 'Last Basic Pay / Average Emoluments is required to compute Gross Pension & Commutation.' });
+  if (calc.formulaApplied && !calc.avg) {
+    issues.push({
+      level: 'error',
+      step: 3,
+      field: 'lastpay',
+      message:
+        'Last Basic Pay / Average Emoluments is required when automatic Pension / Gratuity formula is enabled.',
+    });
   }
   if (doj && dor && !g('g0n')) {
     issues.push({
@@ -555,7 +749,7 @@ export function validatePensionData(
     });
   }
 
-  if (calc.age !== null && (calc.age < 28 || calc.age > 60)) {
+  if (calc.formulaApplied && !calc.isServiceGratuity && calc.age !== null && (calc.age < 28 || calc.age > 60)) {
     issues.push({
       level: 'warning',
       step: 4,

@@ -57,7 +57,8 @@ export interface RenderedFormDocument {
 let cachedPensionCss: string | null = null;
 let cachedFo2Css: string | null = null;
 let cachedEmblemDataUri: string | null = null;
-let cachedNastaliqDataUri: string | null = null;
+let cachedJameelNooriDataUri: string | null = null;
+let cachedCourierBoldItalicDataUri: string | null = null;
 
 function readAsset(relPath: string): Buffer {
   return fs.readFileSync(path.join(process.cwd(), relPath));
@@ -85,12 +86,20 @@ function getEmblemDataUri(): string {
   return cachedEmblemDataUri;
 }
 
-function getNastaliqFontDataUri(): string {
-  if (cachedNastaliqDataUri === null) {
-    const b64 = readAsset('public/fonts/NotoNastaliqUrdu.woff2').toString('base64');
-    cachedNastaliqDataUri = `data:font/woff2;base64,${b64}`;
+function getJameelNooriFontDataUri(): string {
+  if (cachedJameelNooriDataUri === null) {
+    const b64 = readAsset('public/fonts/JameelNooriNastaleeq.woff2').toString('base64');
+    cachedJameelNooriDataUri = `data:font/woff2;base64,${b64}`;
   }
-  return cachedNastaliqDataUri;
+  return cachedJameelNooriDataUri;
+}
+
+function getCourierBoldItalicFontDataUri(): string {
+  if (cachedCourierBoldItalicDataUri === null) {
+    const b64 = readAsset('public/fonts/CourierPrime-BoldItalic.woff2').toString('base64');
+    cachedCourierBoldItalicDataUri = `data:font/woff2;base64,${b64}`;
+  }
+  return cachedCourierBoldItalicDataUri;
 }
 
 function esc(value: unknown): string {
@@ -674,7 +683,8 @@ export function renderBirthRegistrationPdfHtml(
   rawData: Record<string, unknown>
 ): RenderedFormDocument {
   const d = sanitizeBirthRegistrationData(rawData);
-  const nastaliqUri = getNastaliqFontDataUri();
+  const jameelUri = getJameelNooriFontDataUri();
+  const courierUri = getCourierBoldItalicFontDataUri();
   const footer = buildWebsiteFooterHtml('NADRA / Union Council Birth Registration Form · A4');
 
   const tline = (val: string, style = '') =>
@@ -682,20 +692,19 @@ export function renderBirthRegistrationPdfHtml(
       val ? esc(val) : '&nbsp;'
     }</span>`;
 
-  const boxes = (arr: string[]) =>
-    `<span class="boxes">${arr
-      .map((ch) => `<span class="bcell">${ch ? esc(ch) : '&nbsp;'}</span>`)
+  const boxes = (arr: string[], kind: 'cnic' | 'dob' | 'raw' = 'raw') => {
+    const dashSlots = kind === 'cnic' ? [5, 13] : kind === 'dob' ? [2, 5] : [];
+    return `<span class="boxes">${arr
+      .map((ch, i) => {
+        if (ch) return `<span class="bcell">${esc(ch)}</span>`;
+        if (dashSlots.includes(i)) return `<span class="bcell bdash">-</span>`;
+        return `<span class="bcell">&nbsp;</span>`;
+      })
       .join('')}</span>`;
+  };
 
-  const radio = (label: string, checked: boolean, isUrdu = false) =>
-    `<span class="choice"><span class="rad${checked ? ' on' : ''}"></span><span${
-      isUrdu ? ' class="u" style="line-height:1.5"' : ''
-    }>${esc(label)}</span></span>`;
-
-  const checkbox = (label: string, checked: boolean) =>
-    `<span class="choice"><span class="chk${checked ? ' on' : ''}">${
-      checked ? '&#10003;' : ''
-    }</span><span>${esc(label)}</span></span>`;
+  const tick = (labelHtml: string, checked: boolean) =>
+    `<span class="choice"><span class="chk">${checked ? '&#10003;' : ''}</span><span>${labelHtml}</span></span>`;
 
   const row = (en: string, midHtml: string, ur: string) =>
     `<div class="r"><div class="en">${esc(en)}</div><div class="mid">${midHtml}</div><div class="ur u">${esc(
@@ -703,55 +712,85 @@ export function renderBirthRegistrationPdfHtml(
     )}</div></div>`;
 
   const rowsHtml = [
-    row('Applicant Name', tline(d.applicantName), '1: درخواست دہندہ کا نام'),
-    row('', boxes(d.applicantCnic), '2: درخواست دہندہ کا شناختی کارڈ نمبر'),
-    row('Child Name', tline(d.childName), '3: بچے کا نام'),
-    row('Relation', tline(d.relation), '4: بچے کا درخواست دہندہ سے رشتہ'),
+    row('1. Applicant Name', tline(d.applicantName), '1: درخواست دہندہ کا نام'),
+    row('2. Applicant CNIC No.', boxes(d.applicantCnic, 'cnic'), '2: درخواست دہندہ کا شناختی کارڈ نمبر'),
+    row('3. Child Name', tline(d.childName), '3: بچے کا نام'),
+    row('4. Relationship with Child', tline(d.relation), '4: بچے کا درخواست دہندہ سے رشتہ'),
     row(
-      'Gender',
-      `${radio('Male مرد', d.gender === 'Male مرد')}${radio(
-        'Female عورت',
+      '5. Gender',
+      `<span style="display:inline-flex;gap:24px;align-items:center">${tick(
+        `Male <span class="u" style="font-size:15px;font-weight:400">مرد</span>`,
+        d.gender === 'Male مرد'
+      )}${tick(
+        `Female <span class="u" style="font-size:15px;font-weight:400">عورت</span>`,
         d.gender === 'Female عورت'
-      )}`,
+      )}</span>`,
       '5: جنس'
     ),
-    row('Religion', tline(d.religion), '6: مذہب'),
-    row('Father Name', tline(d.fatherName), '7: والد کا نام'),
-    row('', boxes(d.fatherCnic), '8: والد کا شناختی کارڈ نمبر'),
-    row('Mother Name', tline(d.motherName), '9: والدہ کا نام'),
-    row('', boxes(d.motherCnic), '10: والدہ کا شناختی کارڈ نمبر'),
-    row('Grand Father Name', tline(d.grandFatherName), '11: دادا کا نام'),
-    row('', boxes(d.grandFatherCnic), '12: دادا کا شناختی کارڈ نمبر'),
-    row('District of Birth', tline(d.districtOfBirth), '13: پیدائش کا ضلع'),
-    row('Date of Birth', boxes(d.dateOfBirth), '14: تاریخ پیدائش'),
+    row('6. Religion', tline(d.religion), '6: مذہب'),
+    row('7. Father Name', tline(d.fatherName), '7: والد کا نام'),
+    row('8. Father CNIC No.', boxes(d.fatherCnic, 'cnic'), '8: والد کا شناختی کارڈ نمبر'),
+    row('9. Mother Name', tline(d.motherName), '9: والدہ کا نام'),
+    row('10. Mother CNIC No.', boxes(d.motherCnic, 'cnic'), '10: والدہ کا شناختی کارڈ نمبر'),
+    row('11. Grand Father Name', tline(d.grandFatherName), '11: دادا کا نام'),
+    row('12. Grand Father CNIC', boxes(d.grandFatherCnic, 'cnic'), '12: دادا کا شناختی کارڈ نمبر'),
+    row('13. District of Birth', tline(d.districtOfBirth), '13: پیدائش کا ضلع'),
     row(
-      'Vaccinated',
-      `${radio('Yes', d.vaccinated === 'Yes')}${radio('No', d.vaccinated === 'No')}`,
-      ''
+      '14. Date of Birth',
+      `<span style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px">${boxes(
+        d.dateOfBirth,
+        'dob'
+      )}<span style="display:inline-flex;align-items:center;gap:8px"><b style="font-size:11.5px">Vaccinated:</b>${tick(
+        'Yes',
+        d.vaccinated === 'Yes'
+      )}${tick('No', d.vaccinated === 'No')}</span></span>`,
+      '14: تاریخ پیدائش / حفاظتی ٹیکے'
     ),
     row(
-      'Place of Birth',
-      `${radio('ہسپتال', d.placeOfBirth === 'ہسپتال', true)}${radio(
-        'گھر',
-        d.placeOfBirth === 'گھر',
-        true
-      )}${radio('ہیلتھ سنٹر', d.placeOfBirth === 'ہیلتھ سنٹر', true)}`,
+      '15. Place of Birth',
+      `<span style="display:inline-flex;gap:18px;align-items:center">${tick(
+        `Hospital <span class="u" style="font-size:15px;font-weight:400">ہسپتال</span>`,
+        d.placeOfBirth === 'ہسپتال'
+      )}${tick(
+        `Home <span class="u" style="font-size:15px;font-weight:400">گھر</span>`,
+        d.placeOfBirth === 'گھر'
+      )}${tick(
+        `Health Center <span class="u" style="font-size:15px;font-weight:400">ہیلتھ سنٹر</span>`,
+        d.placeOfBirth === 'ہیلتھ سنٹر'
+      )}</span>`,
       '15: جائے پیدائش'
     ),
-    row('Doctor / Midwife Name', tline(d.doctorMidwifeName), '16: ڈاکٹر / دائی کا نام'),
+    row('16. Doctor / Midwife', tline(d.doctorMidwifeName), '16: ڈاکٹر / دائی کا نام'),
     row(
-      'Disability',
-      `<span style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;justify-content:center">${BIRTH_DISABILITY_OPTIONS.map(
-        (opt) => checkbox(opt, d.disability.includes(opt))
+      '17. Disability',
+      `<span style="display:flex;flex-wrap:wrap;gap:9px;font-size:11.5px;justify-content:center">${BIRTH_DISABILITY_OPTIONS.map(
+        (opt) => tick(esc(opt), d.disability.includes(opt))
       ).join('')}</span>`,
       '17: معذوری'
     ),
-    row('Address', tline(d.address), '18: پتہ'),
-    row('Union Council', tline(d.unionCouncil), 'یونین کونسل'),
-    row('Tehsil', tline(d.tehsil), 'تحصیل'),
-    row('District', tline(d.district), 'ضلع'),
-    row('Signature / Thumb', tline(d.signatureThumb), '19: دستخط / نشان انگوٹھا درخواست دہندہ'),
-    row('Date', tline(d.formDate), 'تاریخ'),
+    row('18. Address', tline(d.address), '18: مکمل پتہ'),
+    `<div class="addr-cols">
+      <div class="addr-cell"><span class="addr-en">Union Council:</span>${tline(
+        d.unionCouncil
+      )}<span class="u addr-ur">یونین کونسل</span></div>
+      <div class="addr-cell"><span class="addr-en">Tehsil:</span>${tline(
+        d.tehsil
+      )}<span class="u addr-ur">تحصیل</span></div>
+      <div class="addr-cell"><span class="addr-en">District:</span>${tline(
+        d.district
+      )}<span class="u addr-ur">ضلع</span></div>
+    </div>`,
+    row(
+      '19. Signature / Thumb',
+      `<span style="display:flex;width:100%;align-items:center;gap:8px">${tline(
+        d.signatureThumb,
+        'flex:1'
+      )}<b style="font-size:12px;white-space:nowrap">Date:</b>${tline(
+        d.formDate,
+        'width:108px'
+      )}<span class="u" style="font-size:15px;white-space:nowrap">تاریخ</span></span>`,
+      '19: دستخط / نشان انگوٹھا درخواست دہندہ'
+    ),
   ].join('\n');
 
   const html = `<!doctype html>
@@ -761,10 +800,16 @@ export function renderBirthRegistrationPdfHtml(
 <title>Birth Registration Application Form — GovtJobs.pk</title>
 <style>
   @font-face {
-    font-family: 'Noto Nastaliq Urdu';
-    src: url('${nastaliqUri}') format('woff2');
+    font-family: 'Jameel Noori Nastaleeq';
+    src: url('${jameelUri}') format('woff2');
     font-weight: 400 700;
     font-style: normal;
+  }
+  @font-face {
+    font-family: 'Courier Prime';
+    src: url('${courierUri}') format('woff2');
+    font-weight: 700;
+    font-style: italic;
   }
   @page { size: A4 portrait; margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -774,8 +819,8 @@ export function renderBirthRegistrationPdfHtml(
     width: 210mm;
     height: 297mm;
     background: #ffffff;
-    font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
-    color: #111111;
+    font-family: 'Times New Roman', Georgia, serif;
+    color: #000000;
   }
   .br-pdf-sheet {
     position: relative;
@@ -788,106 +833,166 @@ export function renderBirthRegistrationPdfHtml(
     width: 794px;
     margin: 0 auto;
     background: #ffffff;
-    padding: 18px 28px 8px;
-    zoom: 0.815;
+    padding: 14px 24px 6px;
+    zoom: 0.935;
+  }
+  .paper-frame {
+    border: 1.4px solid #000000;
+    padding: 10px 15px 10px;
   }
   .u {
-    font-family: 'Noto Nastaliq Urdu', serif;
+    font-family: 'Jameel Noori Nastaleeq', serif;
     direction: rtl;
-    line-height: 1.95;
+    line-height: 1.65;
   }
-  .top { text-align: center; }
-  .top b { font-size: 12.5px; }
-  .top h1 { font-size: 20px; margin: 0; font-weight: 700; }
-  .top p { font-size: 13px; margin: 0; }
+  .top {
+    text-align: center;
+    border-bottom: 2.4px double #000000;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+  }
+  .disclaimer {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-bottom: 0.8px solid #000000;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+  }
   .org {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-weight: 700;
-    font-size: 14px;
+    gap: 10px;
   }
+  .nadra-seal {
+    border: 1.2px solid #000000;
+    padding: 3px 9px;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.15;
+    flex-shrink: 0;
+  }
+  .nadra-seal .n-top { display: block; font-size: 14px; letter-spacing: 0.08em; }
+  .nadra-seal .n-bot {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    border-top: 0.8px solid #000000;
+    margin-top: 2px;
+    padding-top: 1px;
+  }
+  .top h1 { font-size: 24px; margin: 0; font-weight: 700; line-height: 1.4; }
+  .govt-ur { font-size: 16.5px; font-weight: 700; flex-shrink: 0; }
+  .sub-ur { font-size: 14px; margin: 2px 0 0; line-height: 1.5; }
   .r {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 36px;
+    gap: 8px;
+    min-height: 31px;
   }
-  .en { width: 120px; font-size: 12px; font-weight: 700; text-align: left; }
+  .en {
+    width: 152px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
   .mid {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    font-size: 13px;
+    gap: 12px;
+    font-size: 12.5px;
     min-width: 0;
   }
-  .ur { width: 215px; font-size: 12.5px; text-align: right; }
+  .ur {
+    width: 196px;
+    font-size: 15.5px;
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
   .tline {
     display: inline-block;
-    border-bottom: 1px solid #222222;
-    font: 14px Arial, 'Noto Nastaliq Urdu', sans-serif;
+    border-bottom: 1px solid #000000;
+    font-family: 'Courier Prime', 'Courier New', Courier, 'Jameel Noori Nastaleeq', monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.02em;
     width: 100%;
     min-width: 0;
-    min-height: 22px;
-    padding: 2px 3px;
+    min-height: 20px;
+    padding: 1px 4px 2px;
     text-align: left;
   }
   .boxes { display: inline-flex; direction: ltr; }
   .bcell {
-    width: 26px;
-    height: 27px;
-    border: 1px solid #222222;
+    width: 24px;
+    height: 24px;
+    border: 1.1px solid #000000;
     border-right: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 14.5px;
+    font-weight: 700;
+    font-style: italic;
   }
-  .bcell:last-child { border-right: 1px solid #222222; }
+  .bcell.bdash {
+    color: #64748b;
+    font-style: normal;
+    font-weight: 400;
+  }
+  .bcell:last-child { border-right: 1.1px solid #000000; }
   .choice {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-  }
-  .rad {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    border: 1.4px solid #111111;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .rad.on::after {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #111111;
+    font-weight: 700;
   }
   .chk {
     width: 15px;
     height: 15px;
-    border: 1.4px solid #111111;
+    border: 1.2px solid #000000;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 13px;
     font-weight: 700;
+    font-style: italic;
     line-height: 1;
     flex-shrink: 0;
   }
+  .addr-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 2px 0 3px;
+    align-items: center;
+  }
+  .addr-cell {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .addr-en { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .addr-ur { font-size: 14.5px; white-space: nowrap; }
   .att {
-    border: 1px solid #222222;
-    margin-top: 7px;
-    font-size: 12px;
+    border: 1.2px solid #000000;
+    margin-top: 5px;
+    font-size: 14.5px;
   }
   .att > div {
-    border-bottom: 1px solid #222222;
+    border-bottom: 1px solid #000000;
     padding: 1px 8px;
   }
   .att > div:last-child { border-bottom: 0; }
@@ -897,22 +1002,35 @@ export function renderBirthRegistrationPdfHtml(
     align-items: center;
     gap: 8px;
   }
+  .office-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 5px 0 2px;
+  }
+  .office-head::before, .office-head::after {
+    content: '';
+    flex: 1;
+    border-top: 1px dashed #000000;
+  }
   h2 {
-    font-size: 15px;
-    text-align: center;
-    margin: 7px 0 2px;
+    font-size: 16.5px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
   }
   .gj-pdf-footer {
     position: absolute;
     left: 10mm;
     right: 10mm;
-    bottom: 3.5mm;
+    bottom: 3.2mm;
     border-top: 0.5px solid #cbd5e1;
-    padding-top: 1.2mm;
+    padding-top: 1.1mm;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 3mm;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 6.3pt;
     color: #475569;
     white-space: nowrap;
@@ -924,41 +1042,56 @@ export function renderBirthRegistrationPdfHtml(
 <body>
   <section class="br-pdf-sheet">
     <div id="page">
-      <div class="top">
-        <b>THIS FORM IS FOR OFFICE RECORD ONLY AND WILL NOT BE USED AS Birth REGISTRATION CERTIFICATE</b>
-        <div class="org">
-          <span style="text-align:left;line-height:1.25">NADRA<br/>PAKISTAN</span>
-          <h1 class="u">درخواست فارم برائے، کمپیوٹرائزڈ پیدائش رجسٹریشن</h1>
-          <span class="u">${esc(d.govtHeaderUr)}</span>
+      <div class="paper-frame">
+        <div class="top">
+          <span class="disclaimer">THIS FORM IS FOR OFFICE RECORD ONLY AND WILL NOT BE USED AS BIRTH REGISTRATION CERTIFICATE</span>
+          <div class="org">
+            <div class="nadra-seal">
+              <span class="n-top">NADRA</span>
+              <span class="n-bot">PAKISTAN</span>
+            </div>
+            <h1 class="u">درخواست فارم برائے، کمپیوٹرائزڈ پیدائش رجسٹریشن</h1>
+            <span class="u govt-ur">${esc(d.govtHeaderUr)}</span>
+          </div>
+          <p class="u sub-ur">کمپیوٹرائزڈ پیدائش رجسٹریشن کے حصول کے لئے درج ذیل فارم پُر کر کے متعلقہ یونین کونسل سے رابطہ کریں</p>
         </div>
-        <p class="u">کمپیوٹرائزڈ پیدائش رجسٹریشن کے حصول کے لئے درج ذیل فارم پر کر کے متعلقہ یونین کونسل سے رابطہ کریں</p>
-      </div>
 
-      <div>${rowsHtml}</div>
+        <div>${rowsHtml}</div>
 
-      <div class="att u">
-        <div>گزیٹیڈ افسران اس فارم کو تصدیق کر سکتے ہیں۔ عوام کے منتخب نمائندے اور نمبردار صرف اپنے حلقے یا گاؤں کے افراد کی تصدیق کر سکتے ہیں۔</div>
-        <div>تصدیق: میں تصدیق کرتا / کرتی ہوں کہ درخواست دہندہ کو ذاتی طور پر جانتا ہوں اور جو کوائف اس فارم میں درج ہیں میرے علم کے مطابق درست ہیں</div>
-        <div class="split"><span>تصدیق کنندہ کا نام اور عہدہ:</span>${tline(d.attesterNameDesig, 'flex:1')}</div>
-        <div class="split" style="padding-top:3px;padding-bottom:3px"><span>تصدیق کنندہ کا شناختی کارڈ نمبر</span>${boxes(d.attesterCnic)}</div>
-        <div class="split" style="height:56px"><span style="flex:1">تصدیق کنندہ کے دستخط</span><span style="flex:1">تصدیق کنندہ کی مہر</span></div>
-      </div>
+        <div class="att u">
+          <div>گزیٹیڈ افسران اس فارم کو تصدیق کر سکتے ہیں۔ عوام کے منتخب نمائندے اور نمبردار صرف اپنے حلقے یا گاؤں کے افراد کی تصدیق کر سکتے ہیں۔</div>
+          <div>تصدیق: میں تصدیق کرتا / کرتی ہوں کہ درخواست دہندہ کو ذاتی طور پر جانتا ہوں اور جو کوائف اس فارم میں درج ہیں میرے علم کے مطابق درست ہیں</div>
+          <div class="split"><span>تصدیق کنندہ کا نام اور عہدہ:</span>${tline(d.attesterNameDesig, 'flex:1')}</div>
+          <div class="split" style="padding-top:2px;padding-bottom:2px"><span>تصدیق کنندہ کا شناختی کارڈ نمبر:</span>${boxes(d.attesterCnic, 'cnic')}</div>
+          <div class="split" style="height:44px;align-items:flex-end;padding-bottom:3px">
+            <span style="flex:1;border-left:1px solid #000;padding-right:4px">تصدیق کنندہ کے دستخط: ______________________</span>
+            <span style="flex:1;padding-right:8px">تصدیق کنندہ کی مہر (Official Stamp):</span>
+          </div>
+        </div>
 
-      <h2 class="u">برائے دفتری استعمال</h2>
-      <div class="split u" style="font-size:12px">
-        <span>دستخط و مہر سیکرٹری یونین کونسل</span>
-        ${tline(d.secretarySignStamp, 'width:220px')}
-        <span>تاریخ</span>
-        ${tline(d.officeDate, 'width:140px')}
-      </div>
-      <div class="split u" style="font-size:12px;margin-top:6px">
-        ${radio('نارمل', d.entryType === 'نارمل')}
-        ${radio('لیٹ', d.entryType === 'لیٹ')}
-        ${boxes(d.officeRegBoxes)}
-      </div>
-      <div class="split u" style="font-size:12px;margin-top:3px">
-        <span>نام</span>
-        ${tline(d.officeOfficialName, 'width:260px')}
+        <div class="office-head">
+          <h2 class="u">برائے دفتری استعمال (FOR OFFICE USE ONLY)</h2>
+        </div>
+
+        <div class="split u" style="font-size:15px">
+          <span>دستخط و مہر سیکرٹری یونین کونسل:</span>
+          ${tline(d.secretarySignStamp, 'flex:1')}
+          <span>تاریخ (Date):</span>
+          ${tline(d.officeDate, 'width:125px')}
+        </div>
+
+        <div class="split u" style="font-size:15px;margin-top:5px;justify-content:space-between">
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <span style="white-space:nowrap">اندراج:</span>
+            ${tick(`<span class="u" style="font-size:15px;font-weight:400;white-space:nowrap">نارمل</span>`, d.entryType === 'نارمل')}
+            ${tick(`<span class="u" style="font-size:15px;font-weight:400;white-space:nowrap">لیٹ</span>`, d.entryType === 'لیٹ')}
+            ${boxes(d.officeRegBoxes)}
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <span style="white-space:nowrap">نام:</span>
+            ${tline(d.officeOfficialName, 'width:135px')}
+          </span>
+        </div>
       </div>
     </div>
 

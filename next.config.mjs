@@ -9,6 +9,8 @@ const nextConfig = {
         './src/app/forms/pension-papers/pension-print.css',
         './src/app/forms/fo2/fo2-print.css',
         './public/pk-emblem-fo2.jpg',
+        './public/fonts/JameelNooriNastaleeq.woff2',
+        './public/fonts/CourierPrime-BoldItalic.woff2',
         './public/fonts/NotoNastaliqUrdu.woff2',
       ],
     },

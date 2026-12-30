@@ -20,11 +20,20 @@ interface SubjectBank {
 
 const OFFICIAL_FORMS = [
   {
+    meta: 'NADRA / UC · Bilingual · Direct A4 PDF',
+    title: 'Birth Registration Application Form',
+    desc: 'Fill the computerized NADRA / Union Council birth registration form (پیدائش رجسٹریشن فارم) with 15-box CNIC cells and download A4 PDF.',
+    href: '/forms/birth-registration',
+    cta: 'Open Birth Form →',
+    blinking: true,
+  },
+  {
     meta: 'Form 3 (Pen.) · 16 A4 Pages · Direct PDF',
     title: 'Government Pension Papers Studio',
     desc: 'Fill employee particulars once to generate all 16 official sheets, qualifying service, commutation, DDO certificates, and A.T.C.5 LPC.',
     href: '/forms/pension-papers',
     cta: 'Open Pension Studio →',
+    blinking: false,
   },
   {
     meta: 'FORM: PAY02 · A4 Landscape · Direct PDF',
@@ -32,6 +41,7 @@ const OFFICIAL_FORMS = [
     desc: 'Official PIFRA / SAP single employee payroll amendment with boxed DDO cost center, personnel number, wage types, and right-aligned amounts.',
     href: '/forms/fo2',
     cta: 'Open FO-2 Studio →',
+    blinking: false,
   },
   {
     meta: 'FO-1 · FO-2 · FO-3 · Challans · Sindh Solar',
@@ -39,6 +49,7 @@ const OFFICIAL_FORMS = [
     desc: 'Downloadable field office circulars, pay scale notices, application challans, and the Sindh Solar Energy registration portal.',
     href: '/employees-corner',
     cta: 'Browse all forms →',
+    blinking: false,
   },
 ];
 
@@ -340,15 +351,18 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-slate-200">
             {OFFICIAL_FORMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="group border-r border-b border-slate-200 p-6 sm:p-7 flex flex-col hover:bg-slate-50/70 transition-colors"
+                className="group border-r border-b border-slate-200 p-6 flex flex-col hover:bg-slate-50/70 transition-colors"
               >
-                <span className="text-[11.5px] font-medium text-slate-500">{item.meta}</span>
-                <h3 className="mt-2.5 text-[17px] font-semibold text-slate-950 group-hover:text-emerald-800 transition-colors">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {item.blinking && <span className="form-new-blink">New</span>}
+                  <span className="text-[11.5px] font-medium text-slate-500">{item.meta}</span>
+                </div>
+                <h3 className="mt-2.5 text-[16.5px] font-semibold text-slate-950 group-hover:text-emerald-800 transition-colors">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-[13.5px] text-slate-600 leading-relaxed">{item.desc}</p>

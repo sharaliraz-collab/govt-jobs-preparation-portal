@@ -54,6 +54,7 @@ const Footer = () => {
           </h4>
           <ul className="space-y-2 text-[13px]">
             {[
+              { href: '/forms/birth-registration', label: 'Birth Registration Form (NADRA)' },
               { href: '/forms/pension-papers', label: 'Pension Papers (16 A4 PDF)' },
               { href: '/forms/fo2', label: 'FO-2 Payroll Form (PAY02)' },
               { href: '/employees-corner', label: "Employees' Corner" },

@@ -23,5 +23,5 @@
     }
   },
   "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "client", "server", "Govt_Jobs_Preppration", "Govt_Jobs_Prep", "Jobs-test-prep", "My_website", "vulearning"]
+  "exclude": ["node_modules", "client", "server", "Jobs-test-prep", "vulearning"]
 }

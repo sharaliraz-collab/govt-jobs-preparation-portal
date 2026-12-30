@@ -9,16 +9,16 @@ const nextConfig = {
         './src/app/forms/pension-papers/pension-print.css',
         './src/app/forms/fo2/fo2-print.css',
         './public/pk-emblem-fo2.jpg',
+        './public/fonts/NotoNastaliqUrdu.woff2',
       ],
     },
   },
-  webpack: (config, { isServer }) => {
-    // Exclude old project folders from compilation
+  webpack: (config) => {
     config.watchOptions = {
-      ignored: ['**/Govt_Jobs_Preppration/**', '**/Govt_Jobs_Prep/**', '**/Jobs-test-prep/**', '**/My_website/**']
+      ignored: ['**/Jobs-test-prep/**', '**/vulearning/**'],
     };
     return config;
-  }
+  },
 };
 
 export default nextConfig;

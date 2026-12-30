@@ -3,6 +3,7 @@ import { metric } from '@vercel/functions';
 import {
   ALLOWED_PDF_FORMS,
   isAllowedPdfFormType,
+  renderBirthRegistrationPdfHtml,
   renderFo1PdfHtml,
   renderFo2PdfHtml,
   renderPensionPdfHtml,
@@ -70,6 +71,8 @@ export async function POST(req: NextRequest) {
         ? renderPensionPdfHtml(formData, body.selectedPages)
         : formType === 'fo2'
         ? renderFo2PdfHtml(formData as Record<string, unknown>)
+        : formType === 'birth-registration'
+        ? renderBirthRegistrationPdfHtml(formData as Record<string, unknown>)
         : renderFo1PdfHtml(formData as Record<string, unknown>);
 
     const pdfBuffer = await renderHtmlToPdfBuffer(rendered.html, {
@@ -115,7 +118,7 @@ export async function GET() {
       endpoint: '/api/forms/pdf',
       method: 'POST',
       allowedForms: ALLOWED_PDF_FORMS,
-      note: 'Server-side official PDF generator restricted strictly to Pension Papers, FO-2, and FO-1.',
+      note: 'Server-side official PDF generator restricted strictly to Pension Papers, FO-2, FO-1, and Birth Registration.',
     },
     { status: 200 }
   );

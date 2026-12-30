@@ -1,4 +1,8 @@
-export type OfficialPdfFormType = 'pension-papers' | 'fo2' | 'fo1';
+export type OfficialPdfFormType =
+  | 'pension-papers'
+  | 'fo2'
+  | 'fo1'
+  | 'birth-registration';
 
 export interface DownloadFormPdfOptions {
   formType: OfficialPdfFormType;
@@ -10,7 +14,7 @@ export interface DownloadFormPdfOptions {
 /**
  * Requests a pixel-perfect, server-rendered PDF directly from POST /api/forms/pdf
  * and triggers an immediate file download (no browser print dialog).
- * Strictly limited to official forms: pension-papers, fo2, and fo1.
+ * Strictly limited to official forms: pension-papers, fo2, fo1, and birth-registration.
  */
 export async function downloadOfficialFormPdf({
   formType,

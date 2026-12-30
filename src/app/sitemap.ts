@@ -38,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/forms`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/forms/pension-papers`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.95 },
     { url: `${siteUrl}/forms/fo2`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.95 },
+    { url: `${siteUrl}/forms/birth-registration`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.95 },
     { url: `${siteUrl}/forms/sindh-solar`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/employees-corner`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
     { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },

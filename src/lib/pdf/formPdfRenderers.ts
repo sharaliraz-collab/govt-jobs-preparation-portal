@@ -13,9 +13,18 @@ import {
   splitAmountBoxesRight,
   splitBoxesLeft,
 } from '@/lib/fo2Engine';
+import {
+  BIRTH_DISABILITY_OPTIONS,
+  sanitizeBirthRegistrationData,
+} from '@/lib/birthRegistrationEngine';
 import { SITE_URL } from '@/lib/seo';
 
-export const ALLOWED_PDF_FORMS = ['pension-papers', 'fo2', 'fo1'] as const;
+export const ALLOWED_PDF_FORMS = [
+  'pension-papers',
+  'fo2',
+  'fo1',
+  'birth-registration',
+] as const;
 export type AllowedPdfFormType = (typeof ALLOWED_PDF_FORMS)[number];
 
 export interface Fo1FormData {
@@ -48,6 +57,7 @@ export interface RenderedFormDocument {
 let cachedPensionCss: string | null = null;
 let cachedFo2Css: string | null = null;
 let cachedEmblemDataUri: string | null = null;
+let cachedNastaliqDataUri: string | null = null;
 
 function readAsset(relPath: string): Buffer {
   return fs.readFileSync(path.join(process.cwd(), relPath));
@@ -75,6 +85,14 @@ function getEmblemDataUri(): string {
   return cachedEmblemDataUri;
 }
 
+function getNastaliqFontDataUri(): string {
+  if (cachedNastaliqDataUri === null) {
+    const b64 = readAsset('public/fonts/NotoNastaliqUrdu.woff2').toString('base64');
+    cachedNastaliqDataUri = `data:font/woff2;base64,${b64}`;
+  }
+  return cachedNastaliqDataUri;
+}
+
 function esc(value: unknown): string {
   return String(value ?? '').replace(/[&<>"]/g, (ch) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] || ch)
@@ -98,7 +116,7 @@ function getWebsiteDisplayDomain(): string {
 function buildWebsiteFooterHtml(pageLabel?: string): string {
   const domain = getWebsiteDisplayDomain();
   return `<div class="gj-pdf-footer">
-    <span><strong>GovtJobs.pk</strong> (${esc(domain)}) — Visit us for any official digital government document form (Pension Papers, FO-2, FO-1 &amp; more)</span>
+    <span><strong>GovtJobs.pk</strong> (${esc(domain)}) — Visit us for any official digital government document form (Pension Papers, FO-2, FO-1, Birth Registration &amp; more)</span>
     ${pageLabel ? `<span class="gj-pdf-footer-pg">${esc(pageLabel)}</span>` : ''}
   </div>`;
 }
@@ -644,6 +662,319 @@ export function renderFo1PdfHtml(rawData: Partial<Fo1FormData>): RenderedFormDoc
     html,
     landscape: false,
     filename: `FO1-PAY01-${slug}.pdf`,
+    pageCount: 1,
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   4. NADRA COMPUTERIZED BIRTH REGISTRATION APPLICATION FORM (A4 PORTRAIT)
+   ──────────────────────────────────────────────────────────────────────────── */
+
+export function renderBirthRegistrationPdfHtml(
+  rawData: Record<string, unknown>
+): RenderedFormDocument {
+  const d = sanitizeBirthRegistrationData(rawData);
+  const nastaliqUri = getNastaliqFontDataUri();
+  const footer = buildWebsiteFooterHtml('NADRA / Union Council Birth Registration Form · A4');
+
+  const tline = (val: string, style = '') =>
+    `<span class="tline" dir="auto"${style ? ` style="${style}"` : ''}>${
+      val ? esc(val) : '&nbsp;'
+    }</span>`;
+
+  const boxes = (arr: string[]) =>
+    `<span class="boxes">${arr
+      .map((ch) => `<span class="bcell">${ch ? esc(ch) : '&nbsp;'}</span>`)
+      .join('')}</span>`;
+
+  const radio = (label: string, checked: boolean, isUrdu = false) =>
+    `<span class="choice"><span class="rad${checked ? ' on' : ''}"></span><span${
+      isUrdu ? ' class="u" style="line-height:1.5"' : ''
+    }>${esc(label)}</span></span>`;
+
+  const checkbox = (label: string, checked: boolean) =>
+    `<span class="choice"><span class="chk${checked ? ' on' : ''}">${
+      checked ? '&#10003;' : ''
+    }</span><span>${esc(label)}</span></span>`;
+
+  const row = (en: string, midHtml: string, ur: string) =>
+    `<div class="r"><div class="en">${esc(en)}</div><div class="mid">${midHtml}</div><div class="ur u">${esc(
+      ur
+    )}</div></div>`;
+
+  const rowsHtml = [
+    row('Applicant Name', tline(d.applicantName), '1: درخواست دہندہ کا نام'),
+    row('', boxes(d.applicantCnic), '2: درخواست دہندہ کا شناختی کارڈ نمبر'),
+    row('Child Name', tline(d.childName), '3: بچے کا نام'),
+    row('Relation', tline(d.relation), '4: بچے کا درخواست دہندہ سے رشتہ'),
+    row(
+      'Gender',
+      `${radio('Male مرد', d.gender === 'Male مرد')}${radio(
+        'Female عورت',
+        d.gender === 'Female عورت'
+      )}`,
+      '5: جنس'
+    ),
+    row('Religion', tline(d.religion), '6: مذہب'),
+    row('Father Name', tline(d.fatherName), '7: والد کا نام'),
+    row('', boxes(d.fatherCnic), '8: والد کا شناختی کارڈ نمبر'),
+    row('Mother Name', tline(d.motherName), '9: والدہ کا نام'),
+    row('', boxes(d.motherCnic), '10: والدہ کا شناختی کارڈ نمبر'),
+    row('Grand Father Name', tline(d.grandFatherName), '11: دادا کا نام'),
+    row('', boxes(d.grandFatherCnic), '12: دادا کا شناختی کارڈ نمبر'),
+    row('District of Birth', tline(d.districtOfBirth), '13: پیدائش کا ضلع'),
+    row('Date of Birth', boxes(d.dateOfBirth), '14: تاریخ پیدائش'),
+    row(
+      'Vaccinated',
+      `${radio('Yes', d.vaccinated === 'Yes')}${radio('No', d.vaccinated === 'No')}`,
+      ''
+    ),
+    row(
+      'Place of Birth',
+      `${radio('ہسپتال', d.placeOfBirth === 'ہسپتال', true)}${radio(
+        'گھر',
+        d.placeOfBirth === 'گھر',
+        true
+      )}${radio('ہیلتھ سنٹر', d.placeOfBirth === 'ہیلتھ سنٹر', true)}`,
+      '15: جائے پیدائش'
+    ),
+    row('Doctor / Midwife Name', tline(d.doctorMidwifeName), '16: ڈاکٹر / دائی کا نام'),
+    row(
+      'Disability',
+      `<span style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;justify-content:center">${BIRTH_DISABILITY_OPTIONS.map(
+        (opt) => checkbox(opt, d.disability.includes(opt))
+      ).join('')}</span>`,
+      '17: معذوری'
+    ),
+    row('Address', tline(d.address), '18: پتہ'),
+    row('Union Council', tline(d.unionCouncil), 'یونین کونسل'),
+    row('Tehsil', tline(d.tehsil), 'تحصیل'),
+    row('District', tline(d.district), 'ضلع'),
+    row('Signature / Thumb', tline(d.signatureThumb), '19: دستخط / نشان انگوٹھا درخواست دہندہ'),
+    row('Date', tline(d.formDate), 'تاریخ'),
+  ].join('\n');
+
+  const html = `<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8" />
+<title>Birth Registration Application Form — GovtJobs.pk</title>
+<style>
+  @font-face {
+    font-family: 'Noto Nastaliq Urdu';
+    src: url('${nastaliqUri}') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+  }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+    color: #111111;
+  }
+  .br-pdf-sheet {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  #page {
+    width: 794px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 18px 28px 8px;
+    zoom: 0.815;
+  }
+  .u {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    direction: rtl;
+    line-height: 1.95;
+  }
+  .top { text-align: center; }
+  .top b { font-size: 12.5px; }
+  .top h1 { font-size: 20px; margin: 0; font-weight: 700; }
+  .top p { font-size: 13px; margin: 0; }
+  .org {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .r {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+  }
+  .en { width: 120px; font-size: 12px; font-weight: 700; text-align: left; }
+  .mid {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .ur { width: 215px; font-size: 12.5px; text-align: right; }
+  .tline {
+    display: inline-block;
+    border-bottom: 1px solid #222222;
+    font: 14px Arial, 'Noto Nastaliq Urdu', sans-serif;
+    width: 100%;
+    min-width: 0;
+    min-height: 22px;
+    padding: 2px 3px;
+    text-align: left;
+  }
+  .boxes { display: inline-flex; direction: ltr; }
+  .bcell {
+    width: 26px;
+    height: 27px;
+    border: 1px solid #222222;
+    border-right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .bcell:last-child { border-right: 1px solid #222222; }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .rad {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.4px solid #111111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rad.on::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #111111;
+  }
+  .chk {
+    width: 15px;
+    height: 15px;
+    border: 1.4px solid #111111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .att {
+    border: 1px solid #222222;
+    margin-top: 7px;
+    font-size: 12px;
+  }
+  .att > div {
+    border-bottom: 1px solid #222222;
+    padding: 1px 8px;
+  }
+  .att > div:last-child { border-bottom: 0; }
+  .split {
+    display: flex;
+    direction: rtl;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 {
+    font-size: 15px;
+    text-align: center;
+    margin: 7px 0 2px;
+  }
+  .gj-pdf-footer {
+    position: absolute;
+    left: 10mm;
+    right: 10mm;
+    bottom: 3.5mm;
+    border-top: 0.5px solid #cbd5e1;
+    padding-top: 1.2mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3mm;
+    font-size: 6.3pt;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .gj-pdf-footer strong { color: #0f172a; font-weight: 700; }
+  .gj-pdf-footer-pg { white-space: nowrap; font-weight: 600; }
+</style>
+</head>
+<body>
+  <section class="br-pdf-sheet">
+    <div id="page">
+      <div class="top">
+        <b>THIS FORM IS FOR OFFICE RECORD ONLY AND WILL NOT BE USED AS Birth REGISTRATION CERTIFICATE</b>
+        <div class="org">
+          <span style="text-align:left;line-height:1.25">NADRA<br/>PAKISTAN</span>
+          <h1 class="u">درخواست فارم برائے، کمپیوٹرائزڈ پیدائش رجسٹریشن</h1>
+          <span class="u">${esc(d.govtHeaderUr)}</span>
+        </div>
+        <p class="u">کمپیوٹرائزڈ پیدائش رجسٹریشن کے حصول کے لئے درج ذیل فارم پر کر کے متعلقہ یونین کونسل سے رابطہ کریں</p>
+      </div>
+
+      <div>${rowsHtml}</div>
+
+      <div class="att u">
+        <div>گزیٹیڈ افسران اس فارم کو تصدیق کر سکتے ہیں۔ عوام کے منتخب نمائندے اور نمبردار صرف اپنے حلقے یا گاؤں کے افراد کی تصدیق کر سکتے ہیں۔</div>
+        <div>تصدیق: میں تصدیق کرتا / کرتی ہوں کہ درخواست دہندہ کو ذاتی طور پر جانتا ہوں اور جو کوائف اس فارم میں درج ہیں میرے علم کے مطابق درست ہیں</div>
+        <div class="split"><span>تصدیق کنندہ کا نام اور عہدہ:</span>${tline(d.attesterNameDesig, 'flex:1')}</div>
+        <div class="split" style="padding-top:3px;padding-bottom:3px"><span>تصدیق کنندہ کا شناختی کارڈ نمبر</span>${boxes(d.attesterCnic)}</div>
+        <div class="split" style="height:56px"><span style="flex:1">تصدیق کنندہ کے دستخط</span><span style="flex:1">تصدیق کنندہ کی مہر</span></div>
+      </div>
+
+      <h2 class="u">برائے دفتری استعمال</h2>
+      <div class="split u" style="font-size:12px">
+        <span>دستخط و مہر سیکرٹری یونین کونسل</span>
+        ${tline(d.secretarySignStamp, 'width:220px')}
+        <span>تاریخ</span>
+        ${tline(d.officeDate, 'width:140px')}
+      </div>
+      <div class="split u" style="font-size:12px;margin-top:6px">
+        ${radio('نارمل', d.entryType === 'نارمل')}
+        ${radio('لیٹ', d.entryType === 'لیٹ')}
+        ${boxes(d.officeRegBoxes)}
+      </div>
+      <div class="split u" style="font-size:12px;margin-top:3px">
+        <span>نام</span>
+        ${tline(d.officeOfficialName, 'width:260px')}
+      </div>
+    </div>
+
+    ${footer}
+  </section>
+</body>
+</html>`;
+
+  const childSlug = sanitizeFilenamePart(
+    d.childName || d.applicantName || '',
+    'Application'
+  );
+  return {
+    html,
+    landscape: false,
+    filename: `NADRA-Birth-Registration-${childSlug}.pdf`,
     pageCount: 1,
   };
 }

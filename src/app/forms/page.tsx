@@ -11,11 +11,20 @@ import { IFormDoc } from '@/lib/types';
 
 const DIGITAL_STUDIOS = [
   {
+    meta: 'NADRA / Union Council · English & Urdu · A4 Server PDF',
+    title: 'Computerized Birth Registration Application Form',
+    desc: 'Interactive bilingual NADRA / Union Council birth registration form (درخواست فارم برائے کمپیوٹرائزڈ پیدائش رجسٹریشن) with 15-box CNIC cells, attestation block, and instant A4 PDF download.',
+    href: '/forms/birth-registration',
+    cta: 'Open Birth Registration Form →',
+    blinking: true,
+  },
+  {
     meta: 'Form 3 (Pen.) & A.T.C.5 · 16 A4 Pages · Server PDF',
     title: 'Government Pension Papers Studio',
     desc: 'Fill particulars once to compute qualifying service, gross/net pension, commutation lump sum, all 8 DDO/HOD certificates, Sindh Consolidated Certificate, Descriptive Roll, and A.T.C.5 Last-Pay Certificate.',
     href: '/forms/pension-papers',
     cta: 'Open Pension Studio →',
+    blinking: false,
   },
   {
     meta: 'PIFRA / SAP · FORM: PAY02 · A4 Landscape · Server PDF',
@@ -23,6 +32,7 @@ const DIGITAL_STUDIOS = [
     desc: 'Single employee payroll entry with exact boxed DDO cost center, 8-digit personnel number, salary start/stop indicators, wage types, and right-aligned Rupees.',
     href: '/forms/fo2',
     cta: 'Open FO-2 Studio →',
+    blinking: false,
   },
   {
     meta: 'Government of Sindh · Online Registration Portal',
@@ -30,6 +40,7 @@ const DIGITAL_STUDIOS = [
     desc: 'Submit your eligibility details online for the Sindh Solar Energy Program and receive an instant application acknowledgment slip.',
     href: '/forms/sindh-solar',
     cta: 'Open Application Portal →',
+    blinking: false,
   },
 ];
 
@@ -89,14 +100,17 @@ export default function FormsPage() {
         <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-4">
           Interactive Fill &amp; Download Studios
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-slate-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-slate-200">
           {DIGITAL_STUDIOS.map((studio) => (
             <Link
               key={studio.href}
               href={studio.href}
               className="group border-r border-b border-slate-200 p-6 flex flex-col hover:bg-slate-50/70 transition-colors"
             >
-              <span className="text-[11.5px] font-medium text-slate-500">{studio.meta}</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                {studio.blinking && <span className="form-new-blink">New</span>}
+                <span className="text-[11.5px] font-medium text-slate-500">{studio.meta}</span>
+              </div>
               <h3 className="mt-2.5 text-[17px] font-semibold text-slate-950 group-hover:text-emerald-800 transition-colors">
                 {studio.title}
               </h3>

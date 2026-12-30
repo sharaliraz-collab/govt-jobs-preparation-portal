@@ -106,29 +106,40 @@ const mockTestsSubPages = [
 
 const officialFormsSubPages = [
   {
+    label: 'NADRA Birth Registration Form',
+    href: '/forms/birth-registration',
+    desc: 'Bilingual Union Council computerized birth registration A4 PDF',
+    blinking: true,
+  },
+  {
     label: 'Pension Papers Studio (16 A4 Pages)',
     href: '/forms/pension-papers',
     desc: 'Form 3 (Pen.), commutation, DDO certificates & A.T.C.5 LPC PDF',
+    blinking: false,
   },
   {
     label: 'FO-2 Payroll Amendment (FORM: PAY02)',
     href: '/forms/fo2',
     desc: 'Official A4 Landscape single employee PIFRA/SAP payroll PDF',
+    blinking: false,
   },
   {
     label: 'Sindh Solar Energy Program',
     href: '/forms/sindh-solar',
     desc: 'Online eligibility and application portal',
+    blinking: false,
   },
   {
     label: 'Application & Challan Forms',
     href: '/forms',
     desc: 'Fee challans, verification and departmental downloads',
+    blinking: false,
   },
   {
     label: "Employees' Service Corner",
     href: '/employees-corner',
     desc: 'FO1, FO2, FO3 circulars, notifications & subsidies',
+    blinking: false,
   },
 ];
 
@@ -263,13 +274,14 @@ const Navbar = () => {
                 key={item.href}
                 href={item.href}
                 onMouseEnter={() => handleMouseEnter(item.key)}
-                className={`relative py-5 transition-colors ${
+                className={`relative py-5 inline-flex items-center gap-1.5 transition-colors ${
                   item.active
                     ? 'text-slate-950 font-semibold'
                     : 'text-slate-600 hover:text-slate-950 font-medium'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.key === 'forms' && <span className="form-new-blink">New</span>}
                 {item.active && (
                   <span
                     className="absolute inset-x-0 bottom-0 h-[2px] bg-emerald-800"
@@ -528,8 +540,9 @@ const Navbar = () => {
                     onClick={() => setActiveDropdown(null)}
                     className="group block py-2"
                   >
-                    <div className="text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
-                      {item.label}
+                    <div className="flex items-center gap-2 text-[13.5px] font-medium text-slate-900 group-hover:text-emerald-800 transition-colors">
+                      <span>{item.label}</span>
+                      {item.blinking && <span className="form-new-blink">New</span>}
                     </div>
                     <p className="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
                   </Link>
@@ -586,9 +599,10 @@ const Navbar = () => {
                 <Link
                   href="/forms"
                   onClick={() => setMobileOpen(false)}
-                  className="py-1.5 font-medium text-slate-900"
+                  className="py-1.5 font-medium text-slate-900 inline-flex items-center gap-2"
                 >
-                  Official Forms &amp; Employees
+                  <span>Official Forms &amp; Employees</span>
+                  <span className="form-new-blink">New</span>
                 </Link>
                 <button
                   type="button"
@@ -605,9 +619,10 @@ const Navbar = () => {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950"
+                      className="py-1 text-[13px] text-slate-600 hover:text-slate-950 inline-flex items-center gap-2"
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {item.blinking && <span className="form-new-blink">New</span>}
                     </Link>
                   ))}
                 </div>
